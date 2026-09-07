@@ -212,6 +212,11 @@ services:
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
+      # ── Ajouts ArcadiA ──────────────────────────────────────────────────
+      # Configuration ArcadiA, en lecture seule : Caddy ne peut pas la modifier.
+      - /home/audrey/arcadia-app/deploy/caddy:/etc/caddy/conf.d:ro
+      # Logs d'acces ArcadiA, persistes sur l'hote (Caddy doit pouvoir ecrire).
+      - /home/audrey/arcadia-app/logs/caddy:/var/log/caddy
     environment:
       # Email ACME pour Let's Encrypt (obligatoire — requis par ACME RFC 8555)
       CADDY_ACME_EMAIL: ${CADDY_ACME_EMAIL}

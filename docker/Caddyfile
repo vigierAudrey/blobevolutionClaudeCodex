@@ -172,3 +172,7 @@ www.{$APP_DOMAIN} {
         }
     }
 }
+
+# Configurations de sites externes (projets voisins heberges sur ce serveur).
+# ArcadiA : /home/audrey/arcadia-app/deploy/caddy/arcadia.caddy
+import /etc/caddy/conf.d/*.caddy
