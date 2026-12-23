@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { hashIpForRateLimitKey } from '../../lib/hash-ip';
 import { createHash } from 'crypto';
 import { z, ZodError } from 'zod';
 import { clientPrisma as prisma, Prisma } from '@blobinfini/database';
@@ -390,7 +391,8 @@ const conversationInvitationSendLimiter = createLazyCustomRateLimiter(
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       if (userId) return `conversation_invitation_send:user:${userId}`;
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `conversation_invitation_send:ip:${ipKeyGenerator(canonicalIp)}`;
+      const ipKey = hashIpForRateLimitKey(canonicalIp);
+      return `conversation_invitation_send:ip:${ipKey}`;
     },
     handler: buildEnvelopeAwareRateLimitHandler(
       'Trop d’invitations envoyées en peu de temps. Réessaie dans quelques instants.',
@@ -411,7 +413,8 @@ const conversationInvitationRespondLimiter = createLazyCustomRateLimiter(
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       if (userId) return `conversation_invitation_respond:user:${userId}`;
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `conversation_invitation_respond:ip:${ipKeyGenerator(canonicalIp)}`;
+      const ipKey = hashIpForRateLimitKey(canonicalIp);
+      return `conversation_invitation_respond:ip:${ipKey}`;
     },
     handler: buildEnvelopeAwareRateLimitHandler(
       'Trop de réponses aux invitations. Réessaie dans quelques instants.',
@@ -437,7 +440,8 @@ const conversationReadLimiter = createLazyCustomRateLimiter(
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       if (userId) return `conversation_read:user:${userId}`;
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `conversation_read:ip:${ipKeyGenerator(canonicalIp)}`;
+      const ipKey = hashIpForRateLimitKey(canonicalIp);
+      return `conversation_read:ip:${ipKey}`;
     },
     handler: buildEnvelopeAwareRateLimitHandler(
       'Trop de requêtes de lecture en peu de temps. Réessaie dans quelques instants.',
