@@ -1,9 +1,9 @@
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import rateLimit from 'express-rate-limit';
 import RedisStore from 'rate-limit-redis';
 import { Request, Response, NextFunction } from 'express';
 import { getRedisClient, redisClientInitPromise, closeRedisClient } from '../lib/redis-client';
 import { getClientIp } from '../lib/client-ip';
-import { hashIpHmacSafe } from '../lib/hash-ip';
+import { hashIpHmacSafe, hashIpForRateLimitKey } from '../lib/hash-ip';
 import { hashEmailHmac } from '../lib/hash-email';
 import { secureLogger } from '../utils/secure-logger';
 
@@ -353,7 +353,7 @@ export function createRateLimiter(profile: keyof typeof RATE_LIMIT_PROFILES, cus
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp
         ?? getClientIp(req)
         ?? req.socket?.remoteAddress;
-      return ip ? ipKeyGenerator(ip) : 'anonymous';
+      return ip ? hashIpForRateLimitKey(ip) : 'anonymous';
     };
   }
 
@@ -377,7 +377,7 @@ export function createGeoEndpointLimiter(endpointKey: string, profile: GeoRateLi
     const userId = (req as Request & { user?: { id?: string } }).user?.id ?? 'anonymous';
     // Use canonical IP (Cloudflare-aware) — req.ip may be Cloudflare edge IP
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    const ipToken = ip ? ipKeyGenerator(ip) : 'ip:unknown';
+    const ipToken = ip ? hashIpForRateLimitKey(ip) : 'ip:unknown';
     return `geo:${normalizedEndpoint}:${normalizedProfile}:u:${userId}:ip:${ipToken}`;
   };
 

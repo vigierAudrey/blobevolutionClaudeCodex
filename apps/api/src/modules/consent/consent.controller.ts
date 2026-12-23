@@ -1,5 +1,4 @@
 import { Router, type Request } from 'express';
-import { ipKeyGenerator } from 'express-rate-limit';
 import { z } from 'zod';
 import {
   createOrUpdateConsent,
@@ -9,6 +8,7 @@ import {
 import { secureLogger } from '../../utils/secure-logger';
 import { createLazyCustomRateLimiter } from '../../middleware/enhanced-rate-limit';
 import { getClientIp } from '../../lib/client-ip';
+import { hashIpForRateLimitKey } from '../../lib/hash-ip';
 
 export const consentRouter = Router();
 
@@ -37,7 +37,7 @@ const consentWriteLimiter = createLazyCustomRateLimiter(
     message: { error: 'CONSENT_RATE_LIMIT_EXCEEDED' },
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `consent_write:ip:${ipKeyGenerator(ip)}`;
+      return `consent_write:ip:${hashIpForRateLimitKey(ip)}`;
     },
   },
   'consent_write',

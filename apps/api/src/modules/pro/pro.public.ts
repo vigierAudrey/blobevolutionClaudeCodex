@@ -11,16 +11,16 @@
  *   - Rate limit par IP canonique (jamais req.ip — cf. guardrail no-direct-ip).
  */
 import { Router, type Request } from 'express';
-import { ipKeyGenerator } from 'express-rate-limit';
 import { clientPrisma as prisma } from '@blobinfini/database';
 import { createLazyCustomRateLimiter } from '../../middleware/enhanced-rate-limit';
 import { getClientIp } from '../../lib/client-ip';
+import { hashIpForRateLimitKey } from '../../lib/hash-ip';
 
 export const proPublicRouter = Router();
 
 const ipKey = (req: Request): string => {
   const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-  return ip ? ipKeyGenerator(ip) : 'anonymous';
+  return ip ? hashIpForRateLimitKey(ip) : 'anonymous';
 };
 
 // Lecture publique d'une fiche : 60/min/IP (navigation + crawlers légitimes).

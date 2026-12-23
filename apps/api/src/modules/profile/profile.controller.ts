@@ -16,11 +16,11 @@ import { lookup as mimeLookup, extension as mimeExtension } from 'mime-types';
 import crypto from 'crypto';
 import { cacheService, CacheKeys } from '../../services/cache.service';
 import { gdprExportService } from '../../services/gdpr-export.service';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import rateLimit from 'express-rate-limit';
 import { securityAlertService } from '../../services/security-alert.service';
 import { secureLogger } from '../../utils/secure-logger';
 import { getClientIp } from '../../lib/client-ip';
-import { hashIpHmacSafe } from '../../lib/hash-ip';
+import { hashIpHmacSafe, hashIpForRateLimitKey } from '../../lib/hash-ip';
 import { coarsenOptionalCoordinate, LESSON_SPOT_DECIMALS } from '../../lib/location-precision';
 import {
   assertFranceLaunchLocationInput,
@@ -91,7 +91,7 @@ const finalizeRateLimiter = rateLimit({
     const userId = (req as any).user?.id;
     if (userId) return `finalize:user:${userId}`;
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    return ip ? `finalize:ip:${ipKeyGenerator(ip)}` : 'finalize:anonymous';
+    return ip ? `finalize:ip:${hashIpForRateLimitKey(ip)}` : 'finalize:anonymous';
   },
   handler: (_req, res) => {
     res.status(429).json({ error: 'RATE_LIMIT_EXCEEDED', message: 'Trop de tentatives. Réessayez dans 5 minutes.' });
@@ -112,7 +112,7 @@ const exportRateLimiter = rateLimit({
       return `user:${userId}`;
     }
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    return ip ? ipKeyGenerator(ip) : 'anonymous';
+    return ip ? hashIpForRateLimitKey(ip) : 'anonymous';
   },
 });
 

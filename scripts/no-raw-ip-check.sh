@@ -126,6 +126,15 @@ check_pattern \
   "pseudonymizeIP() usage (deprecated, use ipHash)" \
   "@deprecated|function pseudonymizeIP"
 
+# CHECK 7: Rate-limit keys must use the pseudonymized IP (hashIpForRateLimitKey)
+echo ""
+echo "🚦 Rate-limit Key Checks"
+echo "------------------------"
+check_pattern \
+  "\\bipKeyGenerator\\(" \
+  "Raw IP in rate-limit key (use hashIpForRateLimitKey from lib/hash-ip)" \
+  "lib/hash-ip\\.ts"
+
 # Final report
 echo ""
 echo "=================================="
