@@ -127,7 +127,7 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <Target className="h-4 w-4 text-foreground" />
                   <span className="font-medium">Expérience optimisée</span>
-                  <Badge className="bg-muted0">Recommandé</Badge>
+                  <Badge>Recommandé</Badge>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground mb-3">

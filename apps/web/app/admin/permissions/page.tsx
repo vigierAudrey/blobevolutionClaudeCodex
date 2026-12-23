@@ -492,7 +492,7 @@ export default function AdminPermissions() {
 
                         {/* Edition des permissions */}
                         {isEditing && (
-                          <div className="border rounded-sm p-4 bg-gray-50">
+                          <div className="border rounded-sm p-4 bg-muted">
                             <h4 className="font-medium mb-3">Modifier les permissions</h4>
                             <div className="grid grid-cols-2 gap-2 mb-4">
                               {permissions.available.map(permission => (

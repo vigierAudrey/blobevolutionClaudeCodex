@@ -54,7 +54,7 @@ export function DialogContent({ children }: DialogProps) {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4" onClick={() => context.setOpen(false)}>
-      <div className="w-full max-w-md rounded-lg bg-white dark:bg-slate-900 p-6 shadow-lg" onClick={(event) => event.stopPropagation()}>
+      <div className="w-full max-w-md rounded-sm bg-card text-card-foreground p-6 shadow-lg" onClick={(event) => event.stopPropagation()}>
         {children}
       </div>
     </div>

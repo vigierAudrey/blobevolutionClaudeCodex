@@ -197,7 +197,7 @@ export default function AdminDashboard() {
   const hasHealthData = healthStatus !== null;
   const allOk = dbOk && redisOk;
   const statusBarBg = !hasHealthData
-    ? 'bg-slate-50 border-slate-200'
+    ? 'bg-muted border-border'
     : allOk
       ? 'bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-800'
       : 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800';

@@ -26,9 +26,9 @@ function levelMeta(level: Level): { label: string; cls: string; Icon: typeof Che
     case 'critical':
       return { label: 'Critique', cls: 'bg-red-100 text-red-800', Icon: XCircle };
     case 'not_configured':
-      return { label: 'Non configuré', cls: 'bg-gray-100 text-gray-600', Icon: HelpCircle };
+      return { label: 'Non configuré', cls: 'bg-muted text-muted-foreground', Icon: HelpCircle };
     default:
-      return { label: 'Inconnu', cls: 'bg-gray-100 text-gray-600', Icon: HelpCircle };
+      return { label: 'Inconnu', cls: 'bg-muted text-muted-foreground', Icon: HelpCircle };
   }
 }
 
@@ -215,7 +215,7 @@ export default function AdminHealthPage() {
                   <Badge level={sys.disk.health} />
                 </div>
                 {sys.disk.usedPercent != null && (
-                  <div className="h-2 w-full rounded bg-gray-100 overflow-hidden">
+                  <div className="h-2 w-full rounded bg-muted overflow-hidden">
                     <div
                       className={`h-full ${sys.disk.health === 'critical' ? 'bg-red-500' : sys.disk.health === 'warn' ? 'bg-yellow-500' : 'bg-green-500'}`}
                       style={{ width: `${sys.disk.usedPercent}%` }}

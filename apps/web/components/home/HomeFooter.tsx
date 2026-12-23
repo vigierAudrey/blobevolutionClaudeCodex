@@ -95,30 +95,30 @@ export function HomeFooter() {
 
         {/* Séparateur + mention légale */}
         <div className="mt-10 pt-6 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <p className="text-white/20 text-[11px]">
+          <p className="text-white/60 text-[11px]">
             {t('copyright')}
           </p>
           <nav aria-label={t('ariaLegalNav')} className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link
               href="/terms"
-              className="text-white/40 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
+              className="text-white/60 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
             >
               {t('terms')}
             </Link>
             <Link
               href="/docs/rgpd"
-              className="text-white/40 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
+              className="text-white/60 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
             >
               {t('privacy')}
             </Link>
             <Link
               href="/about"
-              className="text-white/40 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
+              className="text-white/60 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
             >
               {t('aboutLink')}
             </Link>
           </nav>
-          <p className="text-white/15 text-[10px] uppercase tracking-widest">
+          <p className="text-white/60 text-[10px] uppercase tracking-widest">
             {t('freeNote')}
           </p>
         </div>

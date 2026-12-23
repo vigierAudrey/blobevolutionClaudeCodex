@@ -60,7 +60,7 @@ export function LanguageSelector() {
       {/* Current language button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 px-3 py-2 rounded-sm border border-border bg-background hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         aria-label={t('select')}
         disabled={isChanging}
       >
@@ -79,13 +79,13 @@ export function LanguageSelector() {
 
       {/* Dropdown menu */}
       {isOpen && !isChanging && (
-        <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+        <div className="absolute right-0 mt-2 w-48 bg-card rounded-sm shadow-lg border border-border z-50">
           {LANGUAGES.map((lang) => (
             <button
               key={lang.code}
               onClick={() => handleLanguageChange(lang.code)}
-              className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                locale === lang.code ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+              className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors first:rounded-t-sm last:rounded-b-sm ${
+                locale === lang.code ? 'bg-muted font-semibold' : ''
               }`}
               disabled={locale === lang.code}
             >
@@ -93,7 +93,7 @@ export function LanguageSelector() {
               <span className="text-sm font-medium">{t(lang.code)}</span>
               {locale === lang.code && (
                 <svg
-                  className="w-4 h-4 ml-auto text-blue-600"
+                  className="w-4 h-4 ml-auto text-foreground"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                   aria-label="Selected"

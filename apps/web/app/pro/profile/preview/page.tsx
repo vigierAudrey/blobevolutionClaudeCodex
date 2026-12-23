@@ -182,12 +182,12 @@ export default function ProProfilePreviewPage() {
             </div>
 
             {profile.bio && (
-              <div className="break-words text-base text-muted-foreground italic bg-white/80 dark:bg-slate-700/50 border border-muted/40 dark:border-slate-600 p-4 rounded-sm mb-4 text-center">
+              <div className="break-words text-base text-muted-foreground italic bg-card border border-border p-4 rounded-sm mb-4 text-center">
                 &laquo;&nbsp;{profile.bio}&nbsp;&raquo;
               </div>
             )}
 
-            <div className="rounded-sm border border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/30 p-3 text-sm text-slate-700 dark:text-slate-300">
+            <div className="rounded-sm border border-border bg-muted p-3 text-sm text-foreground">
               {profile.hasLocation ? (
                 <p data-testid="location-active">
                   📍 Position active — visible sur la BloboMap

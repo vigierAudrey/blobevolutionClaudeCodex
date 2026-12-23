@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const publicPages = ['/about', '/terms', '/docs/rgpd', '/docs/security', '/securite-sessions', '/security-policy', '/security-hall-of-fame', '/promos', '/pro/promos'];
+const publicPages = ['/', '/login', '/register', '/forgot-password', '/about', '/terms', '/docs/rgpd', '/docs/security', '/securite-sessions', '/security-policy', '/security-hall-of-fame', '/promos', '/pro/promos'];
 const adminPages = ['/admin/dashboard', '/admin/users', '/admin/users/fixture', '/admin/audit', '/admin/alerts', '/admin/analytics', '/admin/blobosphere', '/admin/blobosphere/editor', '/admin/conversations/blocked', '/admin/conversations/broadcast', '/admin/gdpr', '/admin/health', '/admin/permissions', '/admin/reports', '/admin/security', '/admin/security/logs', '/admin/security/login-attempts'];
 const riderPages = ['/lesson-request', '/onboarding', '/matching/location?sport=surf&level=beginner', '/matching/results?sport=surf&level=beginner&date=anytime', '/pro/profile/preview'];
 
@@ -37,6 +37,8 @@ async function overflow(page: Page) {
   return page.locator('main').evaluate(main => Array.from(main.querySelectorAll('*')).filter(el => {
     const rect = el.getBoundingClientRect();
     if (rect.width <= 1 || rect.height <= 1 || (rect.left >= -1 && rect.right <= innerWidth + 1)) return false;
+    // Décor caché aux lecteurs d'écran (vagues, dégradés) : rogné par son conteneur, sans impact sur la lecture.
+    if (el.closest('[aria-hidden="true"]')) return false;
     let parent = el.parentElement;
     while (parent && parent !== main) {
       if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowX)) return false;
@@ -52,6 +54,16 @@ for (const path of [...publicPages, ...riderPages, ...adminPages]) {
     page.on('pageerror', error => crashes.push(error.message));
     await fixtures(page, path);
     await page.goto(path, { waitUntil: 'networkidle' });
+    // Fait défiler la page comme un utilisateur : les animations d'apparition
+    // (cartes qui glissent à l'entrée dans l'écran) se terminent avant la mesure.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 400) {
+        window.scrollTo(0, y);
+        await new Promise(resolve => setTimeout(resolve, 60));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(800);
     await expect(page).toHaveURL(new RegExp(path.split('?')[0]));
     if (!path.startsWith('/admin/')) await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('main')).not.toBeEmpty();

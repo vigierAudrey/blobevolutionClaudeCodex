@@ -297,7 +297,7 @@ export default function MapComponent({
         <div className="absolute left-3 bottom-3 z-[1000] text-xs md:left-3 md:bottom-3">
           <button
             type="button"
-            className="md:hidden rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-700 shadow"
+            className="md:hidden rounded-full bg-card/90 px-3 py-1 text-xs font-medium text-foreground shadow"
             onClick={() => setLegendOpen((value) => !value)}
             aria-expanded={legendOpen}
             aria-controls="map-legend"
@@ -407,7 +407,7 @@ export default function MapComponent({
 
                   {/* Lesson details */}
                   {(item.lessonSport || item.lessonLevel || item.lessonDate || item.lessonPlace || item.lessonStudentCount) && (
-                    <div className="mb-3 p-2 bg-blue-50 rounded text-xs space-y-1">
+                    <div className="mb-3 p-2 bg-muted rounded-sm text-xs space-y-1">
                       {item.lessonStudentCount && item.lessonStudentCount > 0 && (
                         <div>
                           <span className="font-medium">Groupe:</span> {item.lessonStudentCount} {item.lessonStudentCount > 1 ? 'personnes' : 'personne'}
@@ -436,7 +436,7 @@ export default function MapComponent({
                             return (
                               <span
                                 className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                                  rel.urgent ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                                  rel.urgent ? 'bg-amber-100 text-amber-800' : 'bg-muted text-muted-foreground'
                                 }`}
                               >
                                 {rel.label}

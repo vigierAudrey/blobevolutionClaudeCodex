@@ -257,7 +257,7 @@ export default function LessonRequestPage() {
             {/* Détails */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {savedRequest.sport && (
-                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
                   <span className="text-base">{sportEmoji[savedRequest.sport]}</span>
                   <div>
                     <p className="text-xs text-muted-foreground">Sport</p>
@@ -267,7 +267,7 @@ export default function LessonRequestPage() {
               )}
 
               {savedRequest.level && (
-                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
                   <GraduationCap className="w-4 h-4 text-foreground shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Niveau</p>
@@ -276,7 +276,7 @@ export default function LessonRequestPage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2 rounded-sm bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
+              <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
                 <Users className="w-4 h-4 text-foreground shrink-0" />
                 <div>
                   <p className="text-xs text-muted-foreground">Participants</p>
@@ -287,7 +287,7 @@ export default function LessonRequestPage() {
               </div>
 
               {savedRequest.date && (
-                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
                   <CalendarDays className="w-4 h-4 text-foreground shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Date souhaitée</p>
@@ -303,7 +303,7 @@ export default function LessonRequestPage() {
               )}
 
               {savedRequest.place && (
-                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60 sm:col-span-2">
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm sm:col-span-2">
                   <MapPin className="w-4 h-4 text-foreground shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Lieu / Spot</p>

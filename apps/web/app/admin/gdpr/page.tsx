@@ -35,6 +35,7 @@ export default function AdminRetentionPage() {
   const [purgeResult, setPurgeResult] = useState<GDPRPurgeResponse | null>(null);
   const [purgeError, setPurgeError] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchUserId, setSearchUserId] = useState('');
   const [archiveResult, setArchiveResult] = useState<ArchiveResult | null>(null);
   const [fromDate, setFromDate] = useState('2020-01-01T00:00:00.000Z');
@@ -49,6 +50,9 @@ export default function AdminRetentionPage() {
       ]);
       setReport(reportData);
       setExports(exportsData.exports ?? []);
+      setLoadError(null);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Données indisponibles');
     } finally {
       setLoading(false);
     }
@@ -105,6 +109,19 @@ export default function AdminRetentionPage() {
 
   if (loading) {
     return <p>Chargement...</p>;
+  }
+
+  if (loadError && !report) {
+    return (
+      <div role="alert" className="max-w-5xl mx-auto space-y-3 rounded-sm border border-destructive/40 bg-destructive/10 p-4">
+        <p className="font-semibold">Impossible de charger la rétention RGPD.</p>
+        <p className="text-sm text-muted-foreground">{loadError}</p>
+        <Button onClick={() => loadPage()} variant="outline" size="sm">
+          <RefreshCcw className="h-4 w-4 mr-2" />
+          Réessayer
+        </Button>
+      </div>
+    );
   }
 
   const isCompliant = report?.compliance.isCompliant ?? false;

@@ -320,7 +320,7 @@ interface FunnelMarketplaceProps {
 
 function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
   const bottleneckClass = BOTTLENECK_COLORS[health.primaryBottleneck];
-  const severityDotClass = SEVERITY_COLORS[health.severity] ?? 'bg-gray-400';
+  const severityDotClass = SEVERITY_COLORS[health.severity] ?? 'bg-muted-foreground';
 
   return (
     <section className="space-y-4">
