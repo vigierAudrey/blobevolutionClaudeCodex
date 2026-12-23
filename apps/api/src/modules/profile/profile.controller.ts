@@ -20,6 +20,7 @@ import { securityAlertService } from '../../services/security-alert.service';
 import { secureLogger } from '../../utils/secure-logger';
 import { getClientIp } from '../../lib/client-ip';
 import { hashIpHmacSafe } from '../../lib/hash-ip';
+import { coarsenOptionalCoordinate, LESSON_SPOT_DECIMALS } from '../../lib/location-precision';
 import {
   assertFranceLaunchLocationInput,
   isFranceLaunchGuardError,
@@ -369,6 +370,12 @@ profileRouter.put('/me', validate(upsertSchema), async (req, res) => { // authz-
         body.lessonLat = null;
         body.lessonLng = null;
       }
+
+      // Précision réduite avant tout enregistrement (voir lib/location-precision).
+      body.lat = coarsenOptionalCoordinate(body.lat);
+      body.lng = coarsenOptionalCoordinate(body.lng);
+      body.lessonLat = coarsenOptionalCoordinate(body.lessonLat, LESSON_SPOT_DECIMALS);
+      body.lessonLng = coarsenOptionalCoordinate(body.lessonLng, LESSON_SPOT_DECIMALS);
 
       // Snapshot avant upsert : détection des changements métier lesson request.
       const prevProfile = await prisma.riderProfile.findUnique({

@@ -21,6 +21,7 @@ import { getClientIp } from '../../lib/client-ip';
 import { hashIpHmacSafe } from '../../lib/hash-ip';
 import { assertFranceLaunchProProfile, isFranceLaunchGuardError } from '../../lib/france-launch-guard';
 import { generateUniqueProSlug, validatePublicCity, PUBLIC_CITY_MAX_LENGTH } from '../../lib/pro-slug';
+import { coarsenCoordinate, LESSON_SPOT_DECIMALS } from '../../lib/location-precision';
 
 export const proRouter = Router();
 proRouter.use(requireAuth, requireVerifiedEmail);
@@ -823,8 +824,8 @@ proRouter.get('/near/lessons', requireProRole, nearLessonsBurstLimiter, nearLess
       // Arrondi à 3 décimales ≈ 110 m — identifie un spot côtier sans permettre
       // de localiser une adresse. 2 décimales (~1.1 km) trop grossier : deux spots
       // distincts à 500 m (ex. La Gravière / La Piste, Hossegor) seraient confondus.
-      lessonLatApprox: Math.round(c.lessonLat * 1000) / 1000,
-      lessonLngApprox: Math.round(c.lessonLng * 1000) / 1000,
+      lessonLatApprox: coarsenCoordinate(c.lessonLat, LESSON_SPOT_DECIMALS),
+      lessonLngApprox: coarsenCoordinate(c.lessonLng, LESSON_SPOT_DECIMALS),
       distanceBucket: toDistanceBucket(c.distanceKm),
     }))
       .slice(0, 500);
