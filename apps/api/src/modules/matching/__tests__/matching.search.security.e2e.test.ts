@@ -124,7 +124,8 @@ describe('POST /matching/search security & safety', () => {
       where: { userId: riderUserId },
       select: { lat: true, lng: true },
     });
-    expect(lastSearch).toMatchObject({ lat: 43.4832, lng: -1.5586 });
+    // Enregistrée avec la précision de profil (2 décimales)
+    expect(lastSearch).toMatchObject({ lat: 43.48, lng: -1.56 });
   });
 
   it('rejects non-FR coordinates for geolocated matching search', async () => {
@@ -358,6 +359,12 @@ describe('POST /matching/search security & safety', () => {
 
       expect(typeof res.body.nextCursor).toBe('string');
       expect(String(res.body.nextCursor)).not.toContain('offset:');
+      // Le curseur ne porte que des kilomètres entiers, comme les résultats.
+      const decoded = JSON.parse(Buffer.from(String(res.body.nextCursor), 'base64url').toString('utf8'));
+      expect(Number.isInteger(decoded.d)).toBe(true);
+      for (const item of res.body.results as Array<{ distanceKm: number | null }>) {
+        if (item.distanceKm != null) expect(Number.isInteger(item.distanceKm)).toBe(true);
+      }
       cursorToken = res.body.nextCursor as string;
     }
 

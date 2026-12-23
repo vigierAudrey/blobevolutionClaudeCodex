@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
-import { normalizeIp, hashIpHmac, hashIpLegacy, detectHashVersion } from '../hash-ip';
+import { normalizeIp, hashIpHmac, hashIpLegacy, detectHashVersion, hashIpForRateLimitKey } from '../hash-ip';
 
 describe('hash-ip (HMAC-SHA256 privacy-preserving)', () => {
   let originalEnv: NodeJS.ProcessEnv;
@@ -256,6 +256,47 @@ describe('hash-ip (HMAC-SHA256 privacy-preserving)', () => {
       expect(hash).not.toContain('192');
       expect(hash).not.toContain('168');
       expect(hash).not.toContain(ip);
+    });
+  });
+
+  describe('hashIpForRateLimitKey', () => {
+    it('ne contient jamais l’IP en clair', () => {
+      for (const ip of ['203.0.113.7', '2001:db8:abcd:12::1', '::ffff:198.51.100.4']) {
+        const key = hashIpForRateLimitKey(ip);
+        expect(key).toMatch(/^[a-f0-9]{24}$/);
+        expect(key).not.toContain(ip);
+      }
+    });
+
+    it('stable pour une même IP, différent entre deux IPv4', () => {
+      expect(hashIpForRateLimitKey('203.0.113.7')).toBe(hashIpForRateLimitKey('203.0.113.7'));
+      expect(hashIpForRateLimitKey('::ffff:203.0.113.7')).toBe(hashIpForRateLimitKey('203.0.113.7'));
+      expect(hashIpForRateLimitKey('203.0.113.7')).not.toBe(hashIpForRateLimitKey('203.0.113.8'));
+    });
+
+    it('regroupe les IPv6 d’un même sous-réseau /56 (pas de contournement par rotation)', () => {
+      expect(hashIpForRateLimitKey('2001:db8:abcd:1200::1')).toBe(hashIpForRateLimitKey('2001:db8:abcd:12ff::99'));
+      expect(hashIpForRateLimitKey('2001:db8:abcd:1200::1')).not.toBe(hashIpForRateLimitKey('2001:db8:abcd:1300::1'));
+    });
+
+    it('distinct de hashIpHmac (espace de clés séparé) et dépend du secret', () => {
+      const ip = '203.0.113.7';
+      expect(hashIpForRateLimitKey(ip)).not.toBe(hashIpHmac(ip));
+      const before = hashIpForRateLimitKey(ip);
+      process.env.IP_HASH_SECRET = 'another-secret-key-for-unit-tests-min-32-chars';
+      expect(hashIpForRateLimitKey(ip)).not.toBe(before);
+    });
+
+    it('sans secret : clé hachée quand même, jamais l’IP brute', () => {
+      delete process.env.IP_HASH_SECRET;
+      const key = hashIpForRateLimitKey('203.0.113.7');
+      expect(key).toMatch(/^[a-f0-9]{24}$/);
+    });
+
+    it('IP absente ou invalide → "unknown"', () => {
+      expect(hashIpForRateLimitKey(undefined)).toBe('unknown');
+      expect(hashIpForRateLimitKey('')).toBe('unknown');
+      expect(hashIpForRateLimitKey('not-an-ip')).toBe('unknown');
     });
   });
 });

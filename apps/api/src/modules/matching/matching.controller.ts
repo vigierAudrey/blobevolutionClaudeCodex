@@ -12,6 +12,7 @@ import * as matchingMetrics from '../../lib/matching-metrics';
 import { checkDecisionsQuota, refundDecisionsQuota } from '../../lib/matching-quota';
 import { createGeoEndpointLimiter } from '../../middleware/enhanced-rate-limit';
 import { assertFranceLaunchLocation } from '../../lib/france-launch-guard';
+import { coarsenOptionalCoordinate } from '../../lib/location-precision';
 
 export const matchingRouter = Router();
 matchingRouter.use(requireAuth, requireVerifiedEmail);
@@ -25,7 +26,8 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const POST_COMMIT_MIN_LIMIT_PROD = 5;
 /** Default post-commit pair limit when env var is absent. */
 const POST_COMMIT_DEFAULT_LIMIT = 50;
-const MATCHING_CURSOR_VERSION = 1;
+// v2 : tri et curseur en kilomètres entiers.
+const MATCHING_CURSOR_VERSION = 2;
 
 const matchingSearchBurstLimiter = createGeoEndpointLimiter('matching_search', 'GEO_HEAVY_BURST');
 const matchingSearchMinuteLimiter = createGeoEndpointLimiter('matching_search', 'GEO_HEAVY_MINUTE');
@@ -94,7 +96,7 @@ type GeospatialMatchRow = {
   level: string;
   wantsLesson: boolean;
   lessonSport: string | null;
-  dist_m: number | null;
+  dist_km: number | null;
   name_null_rank: number;
   name_sort: string;
 };
@@ -144,13 +146,14 @@ type NameCursorPayload = {
   i: string;
 };
 
-type MatchingCursorPayload = DistanceCursorPayload | NameCursorPayload;
+export type MatchingCursorPayload = DistanceCursorPayload | NameCursorPayload;
 
-function encodeCursor(payload: MatchingCursorPayload): string {
+// Exported for unit-testing in matching.privacy.unit.test.ts
+export function encodeCursor(payload: MatchingCursorPayload): string {
   return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
 }
 
-function decodeCursor(cursor: string | undefined, sortBy: 'distance' | 'name'): MatchingCursorPayload | null {
+export function decodeCursor(cursor: string | undefined, sortBy: 'distance' | 'name'): MatchingCursorPayload | null {
   if (!cursor) return null;
 
   let decoded: unknown;
@@ -170,7 +173,7 @@ function decodeCursor(cursor: string | undefined, sortBy: 'distance' | 'name'): 
   }
 
   if (sortBy === 'distance') {
-    if (typeof raw.d !== 'number' || !Number.isFinite(raw.d)) {
+    if (typeof raw.d !== 'number' || !Number.isInteger(raw.d) || raw.d < 1) {
       throw Object.assign(new Error('Invalid cursor'), { status: 400 });
     }
     return { v: MATCHING_CURSOR_VERSION, s: 'distance', d: raw.d, i: raw.i };
@@ -473,16 +476,16 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
           sport,
           level,
           distanceKm: criteria.maxDistanceKm,
-          lat: effectiveLocation?.lat ?? null,
-          lng: effectiveLocation?.lng ?? null,
+          lat: coarsenOptionalCoordinate(effectiveLocation?.lat ?? null),
+          lng: coarsenOptionalCoordinate(effectiveLocation?.lng ?? null),
           date: dateValue,
         },
         update: {
           sport,
           level,
           distanceKm: criteria.maxDistanceKm,
-          lat: effectiveLocation?.lat ?? null,
-          lng: effectiveLocation?.lng ?? null,
+          lat: coarsenOptionalCoordinate(effectiveLocation?.lat ?? null),
+          lng: coarsenOptionalCoordinate(effectiveLocation?.lng ?? null),
           date: dateValue,
         },
       });
@@ -531,7 +534,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
 
       const orderBy =
         sortBy === 'distance'
-          ? Prisma.sql`ORDER BY base.dist_m ASC, base."id" ASC`
+          ? Prisma.sql`ORDER BY base.dist_km ASC, base."id" ASC`
           : Prisma.sql`ORDER BY base.name_null_rank ASC, base.name_sort ASC, base."id" ASC`;
 
       // P1 fix: use validated excludeIds (not req.body raw) in SQL
@@ -564,7 +567,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
         decodedCursor == null
           ? Prisma.empty
           : decodedCursor.s === 'distance'
-            ? Prisma.sql`AND (base.dist_m, base."id") > (${decodedCursor.d}, ${decodedCursor.i})`
+            ? Prisma.sql`AND (base.dist_km, base."id") > (${decodedCursor.d}, ${decodedCursor.i})`
             : Prisma.sql`AND (base.name_null_rank, base.name_sort, base."id") > (${decodedCursor.k}, ${decodedCursor.n}, ${decodedCursor.i})`;
 
       const rows = await prisma.$queryRaw<GeospatialMatchRow[]>(
@@ -580,7 +583,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
               rd."level",
               rp."wantsLesson",
               rp."lessonSport",
-              ${distanceExpr} AS dist_m,
+              GREATEST(1, ROUND((${distanceExpr}) / 1000.0))::int AS dist_km,
               CASE WHEN rp."displayName" IS NULL THEN 1 ELSE 0 END AS name_null_rank,
               COALESCE(rp."displayName", '') AS name_sort
             FROM "RiderProfile" rp
@@ -602,7 +605,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
             base."level",
             base."wantsLesson",
             base."lessonSport",
-            base.dist_m,
+            base.dist_km,
             base.name_null_rank,
             base.name_sort
           FROM base
@@ -614,7 +617,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
       );
 
       const stableRows = rows
-        .filter((r: GeospatialMatchRow) => r.dist_m == null || isFinite(r.dist_m))
+        .filter((r: GeospatialMatchRow) => r.dist_km == null || isFinite(r.dist_km))
         .slice(0, effectiveLimit);
 
       results = stableRows.map((r: GeospatialMatchRow) => ({
@@ -627,8 +630,8 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
           level: r.level,
           wantsLesson: !!r.wantsLesson,
           lessonSport: r.lessonSport,
-          // Sub-km distances round to 1 km, never a misleading "0 km".
-          distanceKm: r.dist_m == null ? null : Math.max(1, Math.round(r.dist_m / 1000)),
+          // Kilomètres entiers calculés en SQL (minimum 1, jamais « 0 km »).
+          distanceKm: r.dist_km == null ? null : Number(r.dist_km),
         }));
 
       hasMore = rows.length > effectiveLimit;
@@ -638,7 +641,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
           nextCursor = encodeCursor({
             v: MATCHING_CURSOR_VERSION,
             s: 'distance',
-            d: Number(lastRow.dist_m ?? 0),
+            d: Number(lastRow.dist_km ?? 0),
             i: lastRow.id,
           });
         } else {

@@ -19,8 +19,9 @@
  * @see https://datatracker.ietf.org/doc/html/rfc2104 (HMAC spec)
  */
 
-import { createHmac } from 'crypto';
+import { createHmac, randomBytes } from 'crypto';
 import * as ipaddr from 'ipaddr.js';
+import { ipKeyGenerator } from 'express-rate-limit';
 
 /**
  * Normalize an IP address for consistent hashing.
@@ -185,4 +186,30 @@ export function detectHashVersion(hash: string | null | undefined): 'v1' | 'v2' 
   if (hash.length === 16 && /^[a-f0-9]{16}$/.test(hash)) return 'v1';
   if (hash.length === 24 && /^[a-f0-9]{24}$/.test(hash)) return 'v2';
   return 'unknown';
+}
+
+let ephemeralRateLimitSecret: string | null = null;
+
+/**
+ * Clé de rate limiting dérivée de l'IP, sans IP en clair.
+ *
+ * - IPv6 regroupé par sous-réseau (comportement de ipKeyGenerator) avant hachage,
+ *   pour qu'un client ne contourne pas la limite en changeant d'adresse /64.
+ * - HMAC avec IP_HASH_SECRET ; à défaut (dev/test), secret aléatoire propre au
+ *   processus : jamais de repli vers l'IP brute.
+ */
+export function hashIpForRateLimitKey(rawIp: string | undefined | null): string {
+  const normalized = normalizeIp(rawIp);
+  if (!normalized) return 'unknown';
+
+  let secret = process.env.IP_HASH_SECRET;
+  if (!secret) {
+    ephemeralRateLimitSecret ??= randomBytes(32).toString('hex');
+    secret = ephemeralRateLimitSecret;
+  }
+
+  return createHmac('sha256', secret)
+    .update(`rate-limit:${ipKeyGenerator(normalized)}`)
+    .digest('hex')
+    .substring(0, 24);
 }

@@ -107,6 +107,10 @@ date: string; // Format: 'YYYY-MM-DD' ou 'anytime'
 
 **Règle** : Seuls les profils situés dans le rayon défini sont affichés.
 
+**Précision** (`apps/api/src/lib/location-precision.ts`) :
+- Position de profil enregistrée à 2 décimales (≈ 1 km) ; lieu d'une demande de cours à 3 décimales (≈ 110 m).
+- Distances renvoyées en kilomètres entiers (minimum 1). Le tri par distance et le curseur de pagination utilisent ces mêmes kilomètres entiers, puis l'identifiant.
+
 ```typescript
 // Paramètres de distance
 distanceKm?: number;

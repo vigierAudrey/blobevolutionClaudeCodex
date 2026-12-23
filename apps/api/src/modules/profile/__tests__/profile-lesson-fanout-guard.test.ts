@@ -271,8 +271,9 @@ describe('Fanout — payload transmis au service', () => {
     expect(mockFanoutSilent).toHaveBeenCalledWith(
       expect.objectContaining({
         riderId: riderId,
-        lessonLat: BASE_LAT,
-        lessonLng: BASE_LNG,
+        // Lieu de cours enregistré à 3 décimales
+        lessonLat: Number(BASE_LAT.toFixed(3)),
+        lessonLng: Number(BASE_LNG.toFixed(3)),
         lessonSport: 'kitesurf',
         triggerReason: 'ACTIVATED',
       }),
