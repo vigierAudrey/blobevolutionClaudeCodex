@@ -124,7 +124,8 @@ describe('POST /matching/search security & safety', () => {
       where: { userId: riderUserId },
       select: { lat: true, lng: true },
     });
-    expect(lastSearch).toMatchObject({ lat: 43.4832, lng: -1.5586 });
+    // Enregistrée avec la précision de profil (2 décimales)
+    expect(lastSearch).toMatchObject({ lat: 43.48, lng: -1.56 });
   });
 
   it('rejects non-FR coordinates for geolocated matching search', async () => {
