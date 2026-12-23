@@ -244,7 +244,8 @@ async function main() {
       maxDistanceKm: 10,
       emailNotif: false,
       wantsLesson: false,
-      lat: activeLat + 0.0025,
+      // ~3 km : distances arrondies au km, B (même km que A) reste devant C.
+      lat: activeLat + 0.027,
       lng: activeLng + 0.0015,
     },
   });
