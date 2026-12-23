@@ -2,9 +2,9 @@
  * Précision de localisation et pagination du matching — sans base de données.
  *
  *  A) Arrondi des positions enregistrées (profil 2 décimales, spot de cours 3).
- *  B) Curseur : uniquement des kilomètres entiers, ancien format refusé.
- *  C) Recherche depuis 3 points : les sorties (km entiers calculés depuis la
- *     position arrondie) ne permettent pas de retrouver la position d'origine.
+ *  B) Curseur : uniquement des kilomètres entiers, version vérifiée.
+ *  C) Recherche depuis 3 points : réponses identiques pour toutes les positions
+ *     d'une même maille de la grille.
  *  D) Pertinence : mêmes riders et même ordre qu'avec les distances exactes,
  *     à la marge d'arrondi près.
  *
@@ -46,7 +46,7 @@ const SEARCHERS: Record<string, Point> = {
   bordeaux: { lat: 44.8378, lng: -0.5792 },
 };
 
-// Riders fictifs (positions GPS « fines » telles qu'envoyées par un téléphone)
+// Riders fictifs (positions telles qu'envoyées par un téléphone)
 const RIDERS: Array<{ id: string } & Point> = [
   { id: 'r01', lat: 45.003871, lng: -1.193412 },
   { id: 'r02', lat: 44.987654, lng: -1.142233 },
@@ -102,13 +102,13 @@ describe('B) curseur de pagination', () => {
     }
   });
 
-  it("refuse l'ancien format (v1)", () => {
-    const token = Buffer.from(JSON.stringify({ v: 1, s: 'distance', d: 1234.56, i: id })).toString('base64url');
+  it('refuse une autre version de curseur', () => {
+    const token = Buffer.from(JSON.stringify({ v: 1, s: 'distance', d: 7, i: id })).toString('base64url');
     expect(() => decodeCursor(token, 'distance')).toThrow('Invalid cursor');
   });
 });
 
-describe('C) recherche depuis 3 points : pas de localisation fine possible', () => {
+describe('C) recherche depuis 3 points : granularité de la maille', () => {
   it("toutes les positions d'une même maille donnent exactement les mêmes réponses", () => {
     const a = { lat: 45.00012, lng: -1.19011 };
     const b = { lat: 45.00487, lng: -1.19493 }; // ≈ 650 m de a
@@ -122,8 +122,7 @@ describe('C) recherche depuis 3 points : pas de localisation fine possible', () 
     const rider = RIDERS[0];
     const observed = Object.values(SEARCHERS).map((s) => apiDistanceKm(s, rider));
 
-    // Recherche exhaustive (pas de 0,001° ≈ 100 m) autour du rider :
-    // un attaquant ne peut pas distinguer les positions qui donnent les mêmes réponses.
+    // Parcours (pas de 0,001° ≈ 100 m) autour du rider : positions donnant les mêmes réponses.
     const compatible: Point[] = [];
     for (let dLat = -0.03; dLat <= 0.03; dLat += 0.001) {
       for (let dLng = -0.03; dLng <= 0.03; dLng += 0.001) {
@@ -135,8 +134,8 @@ describe('C) recherche depuis 3 points : pas de localisation fine possible', () 
 
     let maxSpread = 0;
     for (const p of compatible) maxSpread = Math.max(maxSpread, haversineMeters(p, rider));
-    // La vraie position n'est jamais isolée : toute la maille (≈ 1,1 km × 0,8 km,
-    // soit ~100 points de 100 m) reste compatible, dont des points à plus de 500 m.
+    // Toute la maille (≈ 1,1 km × 0,8 km, soit ~100 points de 100 m) donne les
+    // mêmes réponses, dont des points à plus de 500 m.
     expect(compatible.length).toBeGreaterThanOrEqual(80);
     expect(maxSpread).toBeGreaterThan(500);
   });

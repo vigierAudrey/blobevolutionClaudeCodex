@@ -26,7 +26,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const POST_COMMIT_MIN_LIMIT_PROD = 5;
 /** Default post-commit pair limit when env var is absent. */
 const POST_COMMIT_DEFAULT_LIMIT = 50;
-// v2 : tri et curseur en kilomètres entiers (aucune distance fine dans le curseur).
+// v2 : tri et curseur en kilomètres entiers.
 const MATCHING_CURSOR_VERSION = 2;
 
 const matchingSearchBurstLimiter = createGeoEndpointLimiter('matching_search', 'GEO_HEAVY_BURST');

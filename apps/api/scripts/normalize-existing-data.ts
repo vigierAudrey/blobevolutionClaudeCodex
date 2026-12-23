@@ -20,7 +20,7 @@
  *  - rollback : ne restaure que les éléments encore dans l'état produit par ce script ;
  *  - la sortie ne contient que des compteurs (ni coordonnées, ni e-mails, ni clés).
  *
- * ⚠️ La sauvegarde contient des positions fines et des photos avec métadonnées :
+ * ⚠️ La sauvegarde contient les valeurs d'origine (données personnelles) :
  *    dossier en 700 / fichiers en 600, à supprimer dès la validation terminée.
  */
 

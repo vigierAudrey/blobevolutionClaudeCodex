@@ -6,8 +6,8 @@
  * - Lieu d'une demande de cours (BloboMap pro) : 3 décimales (≈ 110 m),
  *   assez fin pour distinguer deux spots côtiers voisins.
  *
- * Ces arrondis sont appliqués avant enregistrement : la position GPS fine du
- * téléphone n'est jamais conservée. Les distances renvoyées sont des km entiers.
+ * Ces arrondis sont appliqués avant enregistrement. Les distances renvoyées
+ * sont des km entiers.
  */
 
 export const PROFILE_LOCATION_DECIMALS = 2;
