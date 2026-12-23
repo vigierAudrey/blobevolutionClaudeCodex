@@ -110,7 +110,7 @@ export default function TermsPage() {
               <li><strong>Droit d&apos;opposition</strong> : refuser certains traitements</li>
             </ul>
             <p className="mt-3">
-              Pour plus de détails, consultez notre page <Link href="/about" className="underline text-primary">RGPD & Utilisation des données</Link>.
+              Pour plus de détails, consultez notre <Link href="/confidentialite" className="underline text-primary">politique de confidentialité</Link>.
             </p>
           </section>
 
@@ -169,9 +169,16 @@ export default function TermsPage() {
               Pour toute question concernant les présentes CGU, vous pouvez nous contacter via :
             </p>
             <ul className="list-disc pl-6 space-y-1">
-              <li>La messagerie de votre compte</li>
-              <li>La messagerie interne de la plateforme</li>
+              <li>Par email, même sans compte : [À COMPLÉTER : adresse email de contact]</li>
+              <li>La messagerie interne de la plateforme, si vous avez un compte</li>
             </ul>
+            <p>
+              L&apos;éditeur et l&apos;hébergeur sont indiqués dans les{' '}
+              <Link href="/mentions-legales" className="underline text-primary">
+                mentions légales
+              </Link>
+              .
+            </p>
           </section>
 
           {/* Liens utiles */}
@@ -179,8 +186,11 @@ export default function TermsPage() {
             <Link href="/securite-sessions" className="underline text-primary">
               Sécurité des sessions
             </Link>
-            <Link href="/about" className="underline text-primary">
-              RGPD & Données
+            <Link href="/confidentialite" className="underline text-primary">
+              Politique de confidentialité
+            </Link>
+            <Link href="/mentions-legales" className="underline text-primary">
+              Mentions légales
             </Link>
             <Link href="/dashboard" className="underline text-primary">
               Retour au dashboard

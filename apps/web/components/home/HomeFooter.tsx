@@ -106,10 +106,16 @@ export function HomeFooter() {
               {t('terms')}
             </Link>
             <Link
-              href="/docs/rgpd"
+              href="/confidentialite"
               className="text-white/40 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
             >
               {t('privacy')}
+            </Link>
+            <Link
+              href="/mentions-legales"
+              className="text-white/40 text-[11px] hover:text-white transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blob-yellow rounded-sm"
+            >
+              {t('legalNotice')}
             </Link>
             <Link
               href="/about"

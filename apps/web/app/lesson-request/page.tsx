@@ -523,6 +523,9 @@ export default function LessonRequestPage() {
                       <p className="text-xs text-muted-foreground">
                         Permet aux pros de voir ta demande sur la carte
                       </p>
+                      <p className="text-xs font-medium text-foreground">
+                        Choisis un spot, pas ton domicile : utilise ce bouton quand tu es sur place.
+                      </p>
                     </div>
                     <Button
                       type="button"
