@@ -162,6 +162,26 @@ export async function getObjectBuffer(key: string): Promise<Buffer | null> {
 }
 
 /**
+ * Écrit un objet S3 côté serveur (réécriture d'une image normalisée).
+ * Retourne false en cas d'échec ; no-op réussi en environnement de test.
+ */
+export async function putObjectBuffer(key: string, body: Buffer, contentType: string): Promise<boolean> {
+  if (process.env.NODE_ENV === 'test') return true;
+  const { bucket } = getEnv();
+  if (!bucket) return false;
+  const s3 = getS3();
+  try {
+    await s3.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }));
+    return true;
+  } catch (err) {
+    secureLogger.warn('S3_PUT_OBJECT_FAILED', {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return false;
+  }
+}
+
+/**
  * Supprime un objet S3. Utilisé pour cleanup post-finalize-rejeté.
  * Non-fatal : log en cas d'erreur, l'objet orphelin sera purgé par lifecycle rule.
  */

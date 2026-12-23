@@ -10,6 +10,7 @@ import {
 } from '../../lib/s3';
 import { registerPendingUpload, claimUploadToken } from '../../lib/upload-token';
 import { detectMagicBytes } from '../../lib/magic-bytes';
+import { sanitizeStoredImage } from '../../lib/image-sanitize';
 import { sendAccountDeletionCancelledEmail, sendAccountDeletionEmail } from '../../lib/mailer';
 import { lookup as mimeLookup, extension as mimeExtension } from 'mime-types';
 import crypto from 'crypto';
@@ -694,6 +695,16 @@ profileRouter.post('/photo/finalize', finalizeRateLimiter, async (req, res) => {
         firstBytesHex: firstBytes.slice(0, 8).toString('hex'),
       });
       return res.status(422).json({ error: 'File content does not match an allowed image format' });
+    }
+
+    // Normalisation : orientation appliquée, métadonnées retirées, objet réécrit.
+    const sanitized = await sanitizeStoredImage(key, detectedMime);
+    if (sanitized !== 'ok') {
+      await deleteObject(key);
+      secureLogger.warn('UPLOAD_FINALIZE_SANITIZE_FAILED', { userId, result: sanitized });
+      return sanitized === 'write_failed'
+        ? res.status(503).json({ error: 'Service temporarily unavailable' })
+        : res.status(422).json({ error: 'File content does not match an allowed image format' });
     }
 
     // URL finale construite côté serveur — jamais fournie par le client
