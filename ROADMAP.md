@@ -167,21 +167,19 @@ réelle.
 |---|---|---|
 | PRA complet | À faire | Pas de document consolidé RTO/RPO, procédure live, rôles, validation périodique |
 | Restauration complète | Partiellement réalisé | Dry-run PostgreSQL présent, restore complet R2 possible avec clé, restore MinIO non prouvé |
-| Backup MinIO | À faire | `docs/ops/cron-blobsurf.cron` référence `scripts/backup-minio.sh`, fichier absent |
+| Backup MinIO | Partiellement réalisé | `scripts/backup-minio.sh` présent ; activation du cron à valider sur le VPS |
 | Monitoring opérationnel | Partiellement réalisé | UptimeRobot documenté, health checks présents, mais scripts cron monitor absents |
-| Alerting Discord | À confirmer | `DISCORD_WEBHOOK_URL` documenté, mais `scripts/alert.sh` absent |
+| Alerting Discord | Partiellement réalisé | `scripts/alert.sh` présent, `DISCORD_WEBHOOK_URL` documenté |
 | Scripts ops manquants | À faire | Plusieurs scripts référencés par `docs/ops/cron-blobsurf.cron` sont absents |
-| Cohérence docs ops | À faire | `docs/ops/monitoring-blobsurf.md` référence encore `docker-compose.blobsurf.yml` alors que la cible déploiement est `docker-compose.vps.yml` |
+| Cohérence docs ops | Partiellement réalisé | `docker-compose.blobsurf.yml` archivé dans `docs/archive/` ; la cible déploiement est `docker-compose.vps.yml` |
 | Vérification lancement production | À confirmer | Le dépôt documente les domaines, mais ne prouve pas le lancement public |
 
-Scripts référencés mais absents au dernier audit :
+Scripts référencés mais absents au dernier audit (2026-12-23) :
 
-- `scripts/backup-minio.sh`
 - `scripts/disk-guard.sh`
 - `scripts/health-monitor.sh`
 - `scripts/weekly-restore-test.sh`
 - `scripts/docker-cleanup.sh`
-- `scripts/alert.sh`
 
 Definition of Done P0 :
 
@@ -200,6 +198,15 @@ Contribution 2026-06-07 :
 Risque 2026-06-25 :
 
 - Un conteneur Docker orphelin `blobconnect-vps-nginx-1` peut encore occuper les ports 80/443 dans un workspace local historique, alors que la cible VPS versionnée est Caddy. Avant toute validation pré-VPS sur `*.blobinfini.local`, vérifier que le proxy actif correspond bien au compose ciblé.
+
+Contribution 2026-12-23 (reprise) :
+
+- [x] Maintenance de décembre (#397, fusionnée) : Next.js 15.5 à jour, précision des positions réduite, photos normalisées à la validation, script de mise en conformité des données existantes (à lancer après déploiement).
+- [ ] Données de démonstration E2E du matching (#400) : nécessaire pour que la CI de `main` repasse au vert.
+- [ ] Pages d'information (#398) : mentions légales et politique de confidentialité, à compléter avant publication.
+- [ ] Configuration (#402), dépendances de l'API (#399), matching (#401), design et accessibilité, ménage de la racine : PR en brouillon.
+- Risque : plusieurs purges annoncées (preuves de consentement cookies, notifications, conversations archivées) ne sont pas planifiées automatiquement.
+- Risque : `nodemailer` 10, `zod` 4 et Next.js 16 demandent une montée de version majeure (non planifiée).
 
 ## 6. Chantiers P1
 
@@ -258,7 +265,7 @@ l'exploitation immédiate.
 | Chantier | Statut | Objectif |
 |---|---|---|
 | Nettoyage legacy naming | À faire | Réduire BlobConnect/Blobinfini hors zones techniques |
-| Archivage historique | Partiellement réalisé | Conserver l'historique utile sans polluer la roadmap active |
+| Archivage historique | Partiellement réalisé | Rapports 2025 archivés dans `docs/audits/2025-12/`, notes de test dans `docs/testing/` |
 | Rationalisation documentation | À faire | Éliminer doublons, chemins obsolètes, docs provider historiques |
 | Harmonisation vocabulaire produit | À faire | Remplacer booking/réservation par demande de cours/contact en doc produit |
 | Réduction TODO obsolètes | À faire | Supprimer les TODO fermés ou devenus non pertinents |
@@ -322,6 +329,7 @@ Anciennes informations à ne plus utiliser comme priorités actives :
 ## Suivi de Mise à Jour
 
 - Dernière refonte roadmap : 2026-05-31 (ajout territoire pilote Médoc Atlantique + positionnement communauté locale).
+- Dernière mise à jour : 2026-12-23 (reprise : statuts P0 backup/alerting, ménage de la racine).
 - Source principale produit : `README.md` et `docs/product-positioning.md`.
 - Source principale infrastructure : `docker-compose.vps.yml`, `docker/Caddyfile`, `.github/workflows/deploy-vps.yml`.
 - Source principale ops : `docs/ops/deploy-vps.md`, `docs/ops/monitoring-blobsurf.md`, `scripts/*backup*`, `scripts/*restore*`, `scripts/security-health-check.sh`.

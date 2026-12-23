@@ -62,7 +62,7 @@ Blob connecte les passionnés de sports de glisse en proposant :
 
 ```yaml
 Frontend:
-  - Next.js 14+ (App Router)
+  - Next.js 15.5 (App Router) — passage à Next.js 16 non planifié
   - TypeScript (strict mode)
   - Tailwind CSS + shadcn/ui
   - PWA avec offline-first
@@ -342,7 +342,7 @@ GET /admin/alerts/:id         // Détails d'une alerte spécifique
 PUT /admin/alerts/:id/resolve // Marquer une alerte comme résolue
 ```
 
-**Documentation complète :** Voir [SECURITY_ALERT_SYSTEM.md](./SECURITY_ALERT_SYSTEM.md) pour l'architecture détaillée, les workflows de réponse aux incidents, et les procédures de maintenance.
+**Documentation complète :** Voir [docs/ops/SECURITY_ALERT_SYSTEM.md](./docs/ops/SECURITY_ALERT_SYSTEM.md) pour l'architecture détaillée, les workflows de réponse aux incidents, et les procédures de maintenance.
 
 ## ⚡ Performance & Temps Réel
 
@@ -948,7 +948,7 @@ pnpm run dev:api:docker  # API dans Docker
 pnpm run dev:web         # Frontend en local (http://localhost:3002)
 
 Notes:
-- Pour accéder à Swagger: `http://localhost:4000/api/docs` (API dans Docker)
+- Pour accéder à Swagger: `http://localhost:4000/api/docs` (API dans Docker). Désactivé par défaut en production (`API_DOCS_ENABLED`)
 - Assurez-vous d'avoir `REDIS_PASSWORD` dans votre `.env` pour l'infra Docker
   ```
 

@@ -30,3 +30,6 @@ backups/
 
 # WSL metadata (Windows Zone.Identifier streams)
 *:Zone.Identifier
+
+# Fichiers de processus locaux
+*.pid

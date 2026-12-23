@@ -52,8 +52,8 @@ Ces fichiers sont à la racine pour une visibilité maximale :
 - [ACTIONS_URGENTES_PRO_PROFILE.sh](audits/ACTIONS_URGENTES_PRO_PROFILE.sh) - Script d'actions urgentes (Déc 2025)
 
 **Synthèses d'audit récentes** (racine du repo) :
-- [AUDIT_SUMMARY_2025-12-08.md](../AUDIT_SUMMARY_2025-12-08.md) - Audit isolation des rôles (Déc 2025)
-- [SECURITY_EXECUTIVE_SUMMARY_2025-12-08.md](../SECURITY_EXECUTIVE_SUMMARY_2025-12-08.md) - Résumé exécutif sécurité (Déc 2025)
+- [AUDIT_SUMMARY_2025-12-08.md](audits/2025-12/AUDIT_SUMMARY_2025-12-08.md) - Audit isolation des rôles (Déc 2025)
+- [SECURITY_EXECUTIVE_SUMMARY_2025-12-08.md](audits/2025-12/SECURITY_EXECUTIVE_SUMMARY_2025-12-08.md) - Résumé exécutif sécurité (Déc 2025)
 
 ---
 
@@ -169,7 +169,7 @@ docs/
 1. **Setup initial** → [README.md](../README.md)
 2. **Architecture** → [claude.md](../claude.md) sections "Architecture Technique" et "Patterns de Code"
 3. **Tests** → [testing.md](testing.md)
-4. **Sécurité** → [SECURITY.md](../SECURITY.md) + [AUDIT_SUMMARY_2025-12-08.md](../AUDIT_SUMMARY_2025-12-08.md) + [audits/security-audit-pro-profile-2025-12.md](audits/security-audit-pro-profile-2025-12.md)
+4. **Sécurité** → [SECURITY.md](../SECURITY.md) + [AUDIT_SUMMARY_2025-12-08.md](audits/2025-12/AUDIT_SUMMARY_2025-12-08.md) + [audits/security-audit-pro-profile-2025-12.md](audits/security-audit-pro-profile-2025-12.md)
 
 ### Pour les IA (Codex, Claude Code)
 
