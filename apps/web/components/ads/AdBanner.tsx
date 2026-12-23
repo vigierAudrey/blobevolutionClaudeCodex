@@ -72,7 +72,12 @@ export function AdBanner({
   const { consentMode, consentSignals, consentReady } = useConsent();
 
   const adEnabled = useMemo(
-    () => enabled && Boolean(clientId) && consentReady && consentMode !== 'none',
+    // Chargement uniquement si le stockage publicitaire est accepté (personnalisé ou non).
+    () =>
+      enabled &&
+      Boolean(clientId) &&
+      consentReady &&
+      (consentMode === 'personalized' || consentMode === 'npa'),
     [clientId, consentMode, consentReady, enabled],
   );
 
@@ -116,7 +121,7 @@ export function AdBanner({
     return <HouseAd className={className} variant="loading" />;
   }
 
-  if (consentMode === 'none') {
+  if (consentMode !== 'personalized' && consentMode !== 'npa') {
     return <HouseAd className={className} variant="refused" />;
   }
 

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { headers } from 'next/headers';
 import './globals.css';
 import ClientProvider from '@/components/ui/ClientProvider';
@@ -28,9 +27,6 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
-  const adsenseEnabled = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true';
-
   // Read the per-request nonce set by middleware so inline scripts can be
   // tagged with it and pass the Content-Security-Policy nonce check.
   // Falls back to undefined when middleware is not running (e.g. tests).
@@ -44,15 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Apply theme class before paint to avoid FOUC */}
         <ThemeScript nonce={nonce} />
-        {adsenseEnabled && adsenseClientId && (
-          <Script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-            nonce={nonce}
-          />
-        )}
+        {/* AdSense n'est jamais chargé ici : uniquement via loadAdSense(), après consentement (AdBanner). */}
       </head>
       {/* Use design tokens so dark mode can flip background/foreground */}
       <body className="min-h-screen bg-background text-foreground" suppressHydrationWarning>
