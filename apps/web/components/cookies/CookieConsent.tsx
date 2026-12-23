@@ -78,7 +78,7 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
     return adsenseEnabled && consentReady ? (
       <button
         onClick={reopenBanner}
-        className="fixed bottom-4 right-4 z-40 p-2 bg-gray-100 hover:bg-gray-200 rounded-full shadow-md transition-colors"
+        className="fixed bottom-4 right-4 z-40 p-2 bg-card text-foreground hover:bg-muted rounded-full shadow-md transition-colors"
         title="Gérer les cookies"
       >
         <Cookie className="h-4 w-4" />
@@ -88,9 +88,9 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
-      <Card className="w-full max-w-lg mx-auto">
+      <Card className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto mx-auto">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex flex-wrap items-center gap-2">
             <Shield className="h-5 w-5" />
             Vos préférences de confidentialité
           </CardTitle>
@@ -102,9 +102,9 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
 
           {/* Options de consentement */}
           <div className="space-y-3">
-            <div className="p-3 border rounded-lg">
+            <div className="p-3 border rounded-sm">
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Shield className="h-4 w-4 text-green-500" />
                   <span className="font-medium">Fonctionnel &amp; mesure anonyme</span>
                 </div>
@@ -122,12 +122,12 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
               </Button>
             </div>
 
-            <div className="p-3 border rounded-lg bg-blue-50">
+            <div className="p-3 border rounded-sm bg-muted">
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-blue-500" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Target className="h-4 w-4 text-foreground" />
                   <span className="font-medium">Expérience optimisée</span>
-                  <Badge className="bg-blue-500">Recommandé</Badge>
+                  <Badge className="bg-muted0">Recommandé</Badge>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground mb-3">
@@ -143,9 +143,9 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
               </Button>
             </div>
 
-            <div className="p-3 border rounded-lg">
+            <div className="p-3 border rounded-sm">
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Shield className="h-4 w-4 text-amber-500" />
                   <span className="font-medium">Essentiel uniquement</span>
                 </div>
@@ -168,14 +168,14 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
           <div className="pt-2 border-t">
             <button
               onClick={() => setShowDetails(!showDetails)}
-              className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="min-h-11 flex flex-wrap items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               <Settings className="h-3 w-3" />
               {showDetails ? 'Masquer' : 'Voir'} les détails techniques
             </button>
 
             {showDetails && (
-              <div className="mt-3 p-3 bg-gray-50 rounded text-xs space-y-2">
+              <div className="mt-3 p-3 bg-muted rounded text-xs space-y-2">
                 <div>
                   <strong>Cookies essentiels :</strong> Fonctionnement de l&apos;app, sécurité, préférences
                 </div>
@@ -199,19 +199,19 @@ export function CookieConsent({ onConsentChange }: CookieConsentProps) {
 
           <p className="text-xs text-muted-foreground">
             Vous pouvez modifier vos préférences à tout moment.
-            <a href="/docs/rgpd" className="underline hover:no-underline ml-1">
+            <a href="/docs/rgpd" className="min-h-11 underline hover:no-underline ml-1">
               Politique de confidentialité
             </a>
             .
             <button
               onClick={() => handleSelection('none')}
-              className="underline hover:no-underline ml-1"
+              className="min-h-11 underline hover:no-underline ml-1"
             >
               Tout refuser
             </button>
             <button
               onClick={() => setShowDetails((prev) => !prev)}
-              className="ml-3 underline hover:no-underline"
+              className="min-h-11 ml-3 underline hover:no-underline"
             >
               {showDetails ? 'Fermer les détails' : 'En savoir plus'}
             </button>

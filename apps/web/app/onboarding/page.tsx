@@ -9,20 +9,8 @@ import { requireClientSession, SessionRequiredError } from '../../lib/clientSess
 import { BackBar } from '../../components/BackBar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
+import { BlobAlert, BlobPageHeader } from '@/components/blob';
 import type { DisciplinePreference, UserProfile } from '@/types/user';
-
-const getErrorMessage = (error: unknown, fallback = 'Erreur') => {
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-  if (error && typeof error === 'object' && 'message' in error) {
-    const message = (error as { message?: unknown }).message;
-    if (typeof message === 'string' && message.trim()) {
-      return message;
-    }
-  }
-  return fallback;
-};
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -45,8 +33,8 @@ export default function OnboardingPage() {
         }
 
         return Promise.all([
-          apiClient.getProfile().catch((profileError) => {
-            throw new Error(getErrorMessage(profileError, 'Erreur profil'));
+          apiClient.getProfile().catch(() => {
+            throw new Error('Impossible de charger ton profil.');
           }) as Promise<UserProfile>,
           apiClient.getDisciplines().catch(() => [] as DisciplinePreference[]),
         ]);
@@ -63,7 +51,7 @@ export default function OnboardingPage() {
           router.replace('/login');
           return;
         }
-        setError(getErrorMessage(err, 'Erreur'));
+        setError('Impossible de charger ton profil. Réessaie dans un instant.');
       })
       .finally(() => setLoading(false));
   }, [router]);
@@ -84,13 +72,12 @@ export default function OnboardingPage() {
   return (
     <div className="max-w-md mx-auto space-y-4">
       <BackBar fallbackHref="/dashboard" />
-      <h1 className="text-2xl font-semibold">Bienvenue !</h1>
-      <p className="text-muted-foreground">Complète ces 3 étapes obligatoires pour accéder au matching.</p>
+<BlobPageHeader title="Bienvenue !" subtitle="Complète ces 3 étapes pour accéder au matching." />
 
       {loading ? (
-        <p>Chargement…</p>
+        <p role="status">Chargement…</p>
       ) : error ? (
-        <p className="text-red-600">{error}</p>
+        <BlobAlert variant="error">{error}<Button variant="outline" onClick={() => window.location.reload()}>Réessayer</Button></BlobAlert>
       ) : (
         <Card>
           <CardHeader>

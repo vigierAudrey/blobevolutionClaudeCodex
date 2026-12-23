@@ -110,7 +110,7 @@ export default function AdminAuditPage() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Audit des Actions</h1>
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Audit des Actions</h1>
           <p className="text-sm text-muted-foreground">Suivi des opérations sensibles effectuées par les administrateurs</p>
         </div>
         <div className="flex gap-2">

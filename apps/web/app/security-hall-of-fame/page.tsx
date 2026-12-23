@@ -42,28 +42,28 @@ function getSeverityColor(severity: string) {
     case 'Medium':
       return 'bg-orange-100 text-orange-800 border-orange-300';
     case 'Low':
-      return 'bg-blue-100 text-blue-800 border-blue-300';
+      return 'bg-muted text-foreground border-border';
     default:
-      return 'bg-gray-100 text-gray-800 border-gray-300';
+      return 'bg-muted text-foreground border-border';
   }
 }
 
 function ContributorCard({ contributor }: { contributor: SecurityContributor }) {
   return (
-    <div className="bg-white border-2 border-gray-200 rounded-lg p-6 hover:border-blue-400 hover:shadow-lg transition-all">
+    <div className="bg-card border-2 border-border rounded-sm p-6 hover:border-border hover:shadow-lg transition-all">
       <div className="flex items-start justify-between mb-3">
-        <h3 className="text-xl font-bold text-gray-900">{contributor.name}</h3>
+        <h3 className="text-xl font-bold text-foreground">{contributor.name}</h3>
         <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getSeverityColor(contributor.severity)}`}>
           {contributor.severity}
         </span>
       </div>
 
-      <p className="text-gray-700 mb-4 text-sm leading-relaxed">
+      <p className="text-foreground mb-4 text-sm leading-relaxed">
         {contributor.vulnerabilityType}
       </p>
 
       <div className="flex items-center justify-between">
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           📅 {new Date(contributor.date).toLocaleDateString('fr-FR', {
             year: 'numeric',
             month: 'long',
@@ -77,7 +77,7 @@ function ContributorCard({ contributor }: { contributor: SecurityContributor }) 
               href={contributor.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-600 hover:text-gray-900 transition-colors"
+              className="text-muted-foreground hover:text-foreground transition-colors"
               title="GitHub"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -90,7 +90,7 @@ function ContributorCard({ contributor }: { contributor: SecurityContributor }) 
               href={contributor.twitter}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-600 hover:text-blue-400 transition-colors"
+              className="text-muted-foreground hover:text-foreground transition-colors"
               title="Twitter"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -103,7 +103,7 @@ function ContributorCard({ contributor }: { contributor: SecurityContributor }) 
               href={contributor.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-600 hover:text-blue-600 transition-colors"
+              className="text-muted-foreground hover:text-foreground transition-colors"
               title="LinkedIn"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -116,7 +116,7 @@ function ContributorCard({ contributor }: { contributor: SecurityContributor }) 
               href={contributor.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-600 hover:text-green-600 transition-colors"
+              className="text-muted-foreground hover:text-green-600 transition-colors"
               title="Website"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,39 +134,39 @@ export default function SecurityHallOfFamePage() {
   const totalContributors = contributors2025.length + contributors2024.length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-background py-6 sm:py-10">
+      <div className="max-w-6xl mx-auto break-words">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-gray-900 mb-4">
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">
             🏆 Hall of Fame
           </h1>
-          <p className="text-xl text-gray-600 mb-6">
+          <p className="text-xl text-muted-foreground mb-6">
             Contributeurs sécurité
           </p>
-          <p className="text-gray-700 max-w-2xl mx-auto">
+          <p className="text-foreground max-w-2xl mx-auto">
             Ces chercheurs en sécurité ont contribué à rendre Blob plus sûr.
             Nous les remercions chaleureusement pour leur travail et leur divulgation responsable.
           </p>
 
-          <div className="mt-8 flex justify-center space-x-6">
-            <div className="bg-white rounded-lg shadow p-4 min-w-[120px]">
-              <p className="text-3xl font-bold text-blue-600">{totalContributors}</p>
-              <p className="text-sm text-gray-600">Contributeurs</p>
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="bg-card rounded-sm shadow p-4 min-w-[120px]">
+              <p className="text-3xl font-bold text-foreground">{totalContributors}</p>
+              <p className="text-sm text-muted-foreground">Contributeurs</p>
             </div>
-            <div className="bg-white rounded-lg shadow p-4 min-w-[120px]">
+            <div className="bg-card rounded-sm shadow p-4 min-w-[120px]">
               <p className="text-3xl font-bold text-green-600">
                 {contributors2025.filter(c => c.severity === 'High').length +
                  contributors2024.filter(c => c.severity === 'High').length}
               </p>
-              <p className="text-sm text-gray-600">Vulnérabilités High</p>
+              <p className="text-sm text-muted-foreground">Vulnérabilités High</p>
             </div>
-            <div className="bg-white rounded-lg shadow p-4 min-w-[120px]">
+            <div className="bg-card rounded-sm shadow p-4 min-w-[120px]">
               <p className="text-3xl font-bold text-orange-600">
                 {contributors2025.filter(c => c.severity === 'Medium').length +
                  contributors2024.filter(c => c.severity === 'Medium').length}
               </p>
-              <p className="text-sm text-gray-600">Vulnérabilités Medium</p>
+              <p className="text-sm text-muted-foreground">Vulnérabilités Medium</p>
             </div>
           </div>
         </div>
@@ -174,7 +174,7 @@ export default function SecurityHallOfFamePage() {
         {/* 2025 Contributors */}
         {contributors2025.length > 0 ? (
           <section className="mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">2025</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-6">2025</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {contributors2025.map((contributor, index) => (
                 <ContributorCard key={index} contributor={contributor} />
@@ -183,25 +183,25 @@ export default function SecurityHallOfFamePage() {
           </section>
         ) : (
           <section className="mb-12">
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-dashed border-blue-300 rounded-lg p-12 text-center">
+            <div className="bg-card border-2 border-dashed border-border rounded-sm p-4 sm:p-8 text-center">
               <div className="text-6xl mb-4">🔍</div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              <h2 className="text-2xl font-bold text-foreground mb-4">
                 Soyez le premier contributeur !
               </h2>
-              <p className="text-gray-700 mb-6 max-w-md mx-auto">
+              <p className="text-foreground mb-6 max-w-md mx-auto">
                 Le programme Hall of Fame n&apos;est pas encore lancé publiquement.
                 Vous pouvez toutefois signaler une vulnérabilité de manière responsable.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4">
                 <Link
                   href="/security-policy"
-                  className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center text-center uppercase tracking-wide bg-blob-yellow text-blob-black px-6 py-3 rounded-sm font-semibold hover:bg-blob-yellow transition-colors"
                 >
                   Voir la politique de sécurité
                 </Link>
                 <a
                   href={`mailto:${SECURITY_EMAIL}`}
-                  className="inline-block bg-gray-200 text-gray-800 px-6 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                  className="inline-flex min-h-11 items-center justify-center text-center uppercase tracking-wide bg-muted text-foreground px-6 py-3 rounded-sm font-semibold hover:bg-gray-300 transition-colors"
                 >
                   Contacter l&apos;équipe sécurité
                 </a>
@@ -213,7 +213,7 @@ export default function SecurityHallOfFamePage() {
         {/* 2024 Contributors */}
         {contributors2024.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">2024</h2>
+            <h2 className="text-3xl font-bold text-foreground mb-6">2024</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {contributors2024.map((contributor, index) => (
                 <ContributorCard key={index} contributor={contributor} />
@@ -223,28 +223,28 @@ export default function SecurityHallOfFamePage() {
         )}
 
         {/* Comment signaler une vulnérabilité */}
-        <section className="bg-gray-900 text-white rounded-lg p-8 mb-12">
+        <section className="bg-blob-black text-white rounded-sm p-4 sm:p-8 mb-12">
           <h2 className="text-2xl font-bold mb-4">💡 Signaler une vulnérabilité</h2>
           <ol className="space-y-3">
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">1</span>
+              <span className="flex-shrink-0 w-6 h-6 bg-blob-yellow text-blob-black rounded-sm flex items-center justify-center text-sm font-bold mr-3">1</span>
               <span>Trouvez une vulnérabilité de sécurité sur Blob (dans le scope autorisé)</span>
             </li>
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">2</span>
-              <span>Signalez-la de manière responsable à <a href={`mailto:${SECURITY_EMAIL}`} className="text-blue-300 hover:underline">{SECURITY_EMAIL}</a></span>
+              <span className="flex-shrink-0 w-6 h-6 bg-blob-yellow text-blob-black rounded-sm flex items-center justify-center text-sm font-bold mr-3">2</span>
+              <span>Signalez-la de manière responsable à <a href={`mailto:${SECURITY_EMAIL}`} className="text-blob-yellow hover:underline">{SECURITY_EMAIL}</a></span>
             </li>
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">3</span>
+              <span className="flex-shrink-0 w-6 h-6 bg-blob-yellow text-blob-black rounded-sm flex items-center justify-center text-sm font-bold mr-3">3</span>
               <span>Incluez les étapes de reproduction et l&apos;impact potentiel</span>
             </li>
             <li className="flex items-start">
-              <span className="flex-shrink-0 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold mr-3">4</span>
+              <span className="flex-shrink-0 w-6 h-6 bg-blob-yellow text-blob-black rounded-sm flex items-center justify-center text-sm font-bold mr-3">4</span>
               <span>Avec votre consentement, une reconnaissance publique pourra être envisagée lorsque le Hall of Fame sera ouvert</span>
             </li>
           </ol>
-          <div className="mt-6 pt-6 border-t border-gray-700">
-            <p className="text-sm text-gray-400">
+          <div className="mt-6 pt-6 border-t border-border">
+            <p className="text-sm text-white/80">
               <strong>Note :</strong> Votre présence dans le Hall of Fame est optionnelle et nécessite votre consentement.
               Vous pouvez choisir d&apos;être anonyme ou d&apos;utiliser un pseudonyme.
             </p>
@@ -255,11 +255,11 @@ export default function SecurityHallOfFamePage() {
         <footer className="text-center">
           <Link
             href="/"
-            className="text-blue-600 hover:underline font-medium"
+            className="text-foreground hover:underline font-medium"
           >
             ← Retour à l&apos;accueil
           </Link>
-          <p className="text-sm text-gray-500 mt-4">
+          <p className="text-sm text-muted-foreground mt-4">
             Dernière mise à jour : 30 novembre 2025
           </p>
         </footer>

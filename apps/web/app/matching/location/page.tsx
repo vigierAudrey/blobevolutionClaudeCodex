@@ -8,7 +8,7 @@ import { apiClient } from '../../../lib/apiClient';
 import { Button } from '../../../components/ui/button';
 import type { DashboardUser } from '@/types/user';
 import type { Level, Partner, Sport } from '@/types/matching';
-import { Badge } from '../../../components/ui/badge';
+import { BlobBadge, BlobPageHeader } from '@/components/blob';
 import { MapPin, AlertTriangle } from 'lucide-react';
 
 // Force SSR due to useSearchParams and localStorage usage
@@ -178,8 +178,7 @@ function LocationInner() {
         setLng(pos.coords.longitude);
         setGeolocError(false);
       },
-      (error) => {
-        console.error('Erreur géolocalisation:', error);
+      () => {
         setGeolocError(true);
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -190,21 +189,8 @@ function LocationInner() {
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <BackBar fallbackHref="/matching" />
 
-      {/* Header compact avec progression */}
-      <div className="flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-cyan-100 to-teal-100 dark:from-cyan-900/20 dark:to-teal-900/20 p-4 border-2 border-cyan-200/50 dark:border-cyan-800/50">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-500 text-white shadow-md">
-            <MapPin className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">Zone de recherche</h1>
-            <p className="text-sm text-muted-foreground">Localisation & rayon (optionnel)</p>
-          </div>
-        </div>
-        <Badge variant="secondary" className="bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400">
-          Optionnel
-        </Badge>
-      </div>
+      <BlobBadge variant="sand">Optionnel</BlobBadge>
+      <BlobPageHeader title="Zone de recherche" subtitle="Active ta position pour trouver des riders proches." />
 
       <Card className="border-2">
         <CardHeader>
@@ -212,13 +198,13 @@ function LocationInner() {
           <CardDescription>Active ta position pour trouver des riders proches</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="rounded-2xl border bg-muted/60 px-4 py-3 text-sm text-muted-foreground flex flex-col gap-1">
+          <div className="rounded-sm border bg-muted/60 px-4 py-3 text-sm text-muted-foreground flex flex-col gap-1">
             <span className="font-semibold text-foreground">Sélection courante</span>
             <span>{breadcrumb}</span>
           </div>
 
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button variant="outline" onClick={getLocation} className="inline-flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
                 Activer ma position
@@ -228,8 +214,8 @@ function LocationInner() {
               </div>
             </div>
             {geolocError && (
-              <div className="rounded-2xl border border-red-200 bg-red-50/80 p-4 space-y-3 text-sm text-red-800">
-                <p className="font-semibold flex items-center gap-2 text-red-900">
+              <div className="rounded-sm border border-red-200 bg-red-50/80 p-4 space-y-3 text-sm text-red-800 dark:bg-red-950/30 dark:text-red-200">
+                <p className="font-semibold flex items-center gap-2 text-red-900 dark:text-red-100">
                   <AlertTriangle className="w-4 h-4" />
                   Autorise la localisation sur {getBrowserInstructions(browserType).title}
                 </p>
@@ -238,7 +224,7 @@ function LocationInner() {
                     <li key={idx}>{step}</li>
                   ))}
                 </ol>
-                <p className="text-xs text-red-700">La géolocalisation est optionnelle mais améliore les résultats.</p>
+                <p className="text-xs text-red-700 dark:text-red-200">La géolocalisation est optionnelle mais améliore les résultats.</p>
                 <Button onClick={getLocation} variant="outline" size="sm">
                   Réessayer
                 </Button>
@@ -269,16 +255,17 @@ function LocationInner() {
               step={5}
               value={distanceKm}
               onChange={(e) => setDistanceKm(Number(e.target.value))}
-              className="w-full accent-sky-600"
+              aria-label="Distance maximale" className="min-h-11 w-full accent-blob-black dark:accent-blob-yellow"
             />
             <div className="flex items-center gap-3">
               <Input
+                aria-label="Distance maximale en kilomètres"
                 type="number"
                 min={1}
                 max={500}
                 value={distanceKm}
                 onChange={(e) => setDistanceKm(Number(e.target.value))}
-                className="w-28"
+                className="w-28 shrink-0"
               />
               <p className="text-xs text-muted-foreground">
                 Astuce : augmente légèrement le rayon si tu cherches un binôme rare.
@@ -286,7 +273,7 @@ function LocationInner() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               variant="ghost"
               onClick={() => {

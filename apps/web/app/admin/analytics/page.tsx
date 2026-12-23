@@ -98,19 +98,19 @@ const FUNNEL_STEPS: Array<{
   {
     key: 'requestCreated',
     label: 'Demande créée',
-    color: 'bg-indigo-50 text-indigo-900',
+    color: 'bg-muted text-foreground',
     lossLabel: '',
   },
   {
     key: 'proMatched',
     label: 'Pro trouvé',
-    color: 'bg-blue-50 text-blue-900',
+    color: 'bg-muted text-foreground',
     lossLabel: 'sans pro dans le secteur → problème couverture géographique',
   },
   {
     key: 'contactSent',
     label: 'Contact envoyé',
-    color: 'bg-sky-50 text-sky-900',
+    color: 'bg-muted text-foreground',
     lossLabel: 'pros trouvés mais aucun contact → problème déclenchement',
   },
   {
@@ -122,7 +122,7 @@ const FUNNEL_STEPS: Array<{
   {
     key: 'conversationStarted',
     label: 'Conversation démarrée',
-    color: 'bg-teal-50 text-teal-900',
+    color: 'bg-muted text-foreground',
     lossLabel: 'acceptées sans message → problème engagement post-match',
   },
 ];
@@ -151,7 +151,7 @@ function FunnelComplet({ data }: { data: AdminFunnelAnalytics }) {
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2 flex-wrap">
-        <TrendingDown className="h-5 w-5 text-indigo-600" />
+        <TrendingDown className="h-5 w-5 text-foreground" />
         <h2 className="text-2xl font-semibold">Funnel Blob complet</h2>
         <Badge variant="outline" className="text-xs">
           {period.from} → {period.to}
@@ -164,7 +164,7 @@ function FunnelComplet({ data }: { data: AdminFunnelAnalytics }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingDown className="h-4 w-4 text-indigo-600" />
+              <TrendingDown className="h-4 w-4 text-foreground" />
               Entonnoir complet — 5 étapes
             </CardTitle>
             <CardDescription>
@@ -188,7 +188,7 @@ function FunnelComplet({ data }: { data: AdminFunnelAnalytics }) {
                       </span>
                     </div>
                   )}
-                  <div className={`flex items-center justify-between rounded-md px-4 py-3 ${step.color}`}>
+                  <div className={`flex items-center justify-between rounded-sm px-4 py-3 ${step.color}`}>
                     <span className="font-semibold">{step.label}</span>
                     <span className="text-xl font-bold">
                       {formatNumber(count)}
@@ -246,14 +246,14 @@ function FunnelComplet({ data }: { data: AdminFunnelAnalytics }) {
             </CardContent>
           </Card>
 
-          <Card className="border-blue-100 bg-blue-50/40">
+          <Card className="border-border bg-muted">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Info className="h-4 w-4 text-blue-600" />
+                <Info className="h-4 w-4 text-foreground" />
                 Interpréter les pertes
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-xs text-blue-900">
+            <CardContent className="space-y-2 text-xs text-foreground">
               <p>
                 <span className="font-semibold">Peu de pros trouvés :</span> problème de couverture géographique ou manque de pros.
               </p>
@@ -325,7 +325,7 @@ function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2">
-        <TrendingDown className="h-5 w-5 text-indigo-600" />
+        <TrendingDown className="h-5 w-5 text-foreground" />
         <h2 className="text-2xl font-semibold">Funnel Marketplace</h2>
         <Badge variant="outline" className="text-xs">7 jours glissants</Badge>
       </div>
@@ -335,7 +335,7 @@ function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <TrendingDown className="h-4 w-4 text-indigo-600" />
+              <TrendingDown className="h-4 w-4 text-foreground" />
               Entonnoir de sollicitation
             </CardTitle>
             <CardDescription>
@@ -344,9 +344,9 @@ function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
           </CardHeader>
           <CardContent className="space-y-3 font-mono text-sm">
             {/* Étape 1 : demandes */}
-            <div className="flex items-center justify-between rounded-md bg-indigo-50 px-4 py-3">
-              <span className="font-semibold text-indigo-800">Demandes créées</span>
-              <span className="text-xl font-bold text-indigo-900">{formatNumber(funnel.requests7d)}</span>
+            <div className="flex items-center justify-between rounded-sm bg-muted px-4 py-3">
+              <span className="font-semibold text-foreground">Demandes créées</span>
+              <span className="text-xl font-bold text-foreground">{formatNumber(funnel.requests7d)}</span>
             </div>
 
             {/* Perte couverture */}
@@ -358,12 +358,12 @@ function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
             )}
 
             {/* Étape 2 : couvertes */}
-            <div className="flex items-center justify-between rounded-md bg-blue-50 px-4 py-3">
-              <span className="font-semibold text-blue-800">Demandes couvertes</span>
-              <span className="text-xl font-bold text-blue-900">
+            <div className="flex items-center justify-between rounded-sm bg-muted px-4 py-3">
+              <span className="font-semibold text-foreground">Demandes couvertes</span>
+              <span className="text-xl font-bold text-foreground">
                 {formatNumber(funnel.covered7d)}
                 {funnel.coverageRatePct !== null && (
-                  <span className="ml-2 text-sm font-normal text-blue-600">({formatPercent(funnel.coverageRatePct)})</span>
+                  <span className="ml-2 text-sm font-normal text-foreground">({formatPercent(funnel.coverageRatePct)})</span>
                 )}
               </span>
             </div>
@@ -377,7 +377,7 @@ function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
             )}
 
             {/* Étape 3 : contactées */}
-            <div className="flex items-center justify-between rounded-md bg-emerald-50 px-4 py-3">
+            <div className="flex items-center justify-between rounded-sm bg-emerald-50 px-4 py-3">
               <span className="font-semibold text-emerald-800">Demandes sollicitées</span>
               <span className="text-xl font-bold text-emerald-900">
                 {formatNumber(funnel.contacted7d)}
@@ -410,7 +410,7 @@ function FunnelMarketplace({ funnel, health }: FunnelMarketplaceProps) {
               Sévérité : {health.severity}
             </Badge>
 
-            <div className="rounded-md border bg-white/60 p-3 text-xs text-muted-foreground space-y-1">
+            <div className="rounded-sm border bg-white/60 p-3 text-xs text-muted-foreground space-y-1">
               <p className="font-semibold text-foreground">Règles de diagnostic :</p>
               <p>
                 <span className="font-medium text-red-700">Manque de pros</span> — couverture &lt; 50 %
@@ -538,7 +538,7 @@ export default function AdminAnalytics() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">Preuves de valeur</h1>
+            <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Preuves de valeur</h1>
             <p className="text-muted-foreground">Analytics RGPD-safe pour sponsors & partenaires</p>
           </div>
         </div>
@@ -577,7 +577,7 @@ export default function AdminAnalytics() {
 
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-blue-600" />
+          <Users className="h-5 w-5 text-foreground" />
           <h2 className="text-2xl font-semibold">Traction Riders & Pros</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
@@ -854,7 +854,7 @@ export default function AdminAnalytics() {
 
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Globe className="h-5 w-5 text-sky-600" />
+          <Globe className="h-5 w-5 text-foreground" />
           <h2 className="text-2xl font-semibold">Blobosphère (SEO / Content)</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
@@ -1016,7 +1016,7 @@ export default function AdminAnalytics() {
       {/* ── Demandes de cours (BloboMap) ── */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-5 w-5 text-teal-600" />
+          <BookOpen className="h-5 w-5 text-foreground" />
           <h2 className="text-2xl font-semibold">Demandes de cours</h2>
         </div>
 
@@ -1147,7 +1147,7 @@ export default function AdminAnalytics() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Activity className="h-4 w-4 text-blue-600" />
+              <Activity className="h-4 w-4 text-foreground" />
               Couverts par des pros · 7 jours glissants
             </CardTitle>
             <CardDescription>Demandes pour lesquelles au moins un pro a été trouvé dans le secteur</CardDescription>
@@ -1181,7 +1181,7 @@ export default function AdminAnalytics() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Activity className="h-4 w-4 text-violet-600" />
+                <Activity className="h-4 w-4 text-foreground" />
                 Par sport · 7 jours glissants
               </CardTitle>
               <CardDescription>Demandes, contacts et couverture par discipline</CardDescription>
@@ -1399,7 +1399,7 @@ export default function AdminAnalytics() {
       {/* ── Performance des demandes de cours (fanouts opérationnels) ── */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-violet-600" />
+          <Activity className="h-5 w-5 text-foreground" />
           <h2 className="text-2xl font-semibold">Performance des demandes de cours</h2>
           <Badge variant="outline" className="text-xs">7 jours glissants + aujourd&apos;hui</Badge>
         </div>

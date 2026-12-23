@@ -262,7 +262,7 @@ export default function AdminPermissions() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">Gestion des permissions</h1>
+            <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Gestion des permissions</h1>
             <p className="text-muted-foreground">
               Administration des rôles et permissions des administrateurs
             </p>
@@ -335,7 +335,7 @@ export default function AdminPermissions() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {Object.entries(permissions.roles).map(([role, rolePermissions]) => (
-              <div key={role} className="border rounded-lg p-4">
+              <div key={role} className="border rounded-sm p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Crown className="h-4 w-4" />
                   <h3 className="font-semibold">{ROLE_LABELS[role] || role}</h3>
@@ -380,12 +380,12 @@ export default function AdminPermissions() {
               const isEditing = selectedAdmin?.id === admin.id;
 
               return (
-                <div key={admin.id} className="border rounded-lg p-6">
+                <div key={admin.id} className="border rounded-sm p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex-1 space-y-3">
                       {/* Header admin */}
                       <div className="flex items-center gap-3">
-                        <Shield className="h-5 w-5 text-blue-500" />
+                        <Shield className="h-5 w-5 text-foreground" />
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-medium">
@@ -455,7 +455,7 @@ export default function AdminPermissions() {
                           </div>
 
                           {admin.adminProfile?.allowedIPs?.length ? (
-                            <ul className="text-xs font-mono bg-muted rounded-md p-3 space-y-1">
+                            <ul className="text-xs font-mono bg-muted rounded-sm p-3 space-y-1">
                               {admin.adminProfile.allowedIPs.map(ip => (
                                 <li key={ip}>{ip}</li>
                               ))}
@@ -492,7 +492,7 @@ export default function AdminPermissions() {
 
                         {/* Edition des permissions */}
                         {isEditing && (
-                          <div className="border rounded-lg p-4 bg-gray-50">
+                          <div className="border rounded-sm p-4 bg-gray-50">
                             <h4 className="font-medium mb-3">Modifier les permissions</h4>
                             <div className="grid grid-cols-2 gap-2 mb-4">
                               {permissions.available.map(permission => (

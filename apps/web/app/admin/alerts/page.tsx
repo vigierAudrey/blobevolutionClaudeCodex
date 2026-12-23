@@ -22,7 +22,7 @@ const STATUS_OPTIONS = [
 ] as const;
 
 const SEVERITY_COLORS: Record<SystemAlert['severity'], string> = {
-  INFO: 'bg-blue-100 text-blue-800',
+  INFO: 'bg-muted text-foreground',
   WARNING: 'bg-yellow-100 text-yellow-800',
   CRITICAL: 'bg-red-100 text-red-800'
 };
@@ -146,7 +146,7 @@ export default function AdminAlertsPage() {
       </div>
 
       <div>
-        <h1 className="text-3xl font-bold">Alertes système</h1>
+        <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Alertes système</h1>
         <p className="text-muted-foreground">
           Suivre et clôturer les incidents critiques détectés sur la plateforme.
         </p>
@@ -223,7 +223,7 @@ export default function AdminAlertsPage() {
                 {alert.link && (
                   <Link
                     href={alert.link}
-                    className="inline-flex items-center gap-1 text-xs text-blue-600 underline underline-offset-2"
+                    className="inline-flex items-center gap-1 text-xs text-foreground underline underline-offset-2"
                     target="_blank"
                     rel="noreferrer"
                   >

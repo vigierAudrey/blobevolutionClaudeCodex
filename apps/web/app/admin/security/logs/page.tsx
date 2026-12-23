@@ -161,7 +161,7 @@ export default function AdminSecurityLogsPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">Logs de sécurité</h1>
+            <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Logs de sécurité</h1>
             <p className="text-muted-foreground">
               Suivi en temps réel des actions critiques de sécurité
             </p>
@@ -215,7 +215,7 @@ export default function AdminSecurityLogsPage() {
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium">Limite:</label>
               <select
-                className="border rounded-md px-3 py-2"
+                className="border rounded-sm px-3 py-2"
                 value={filters.limit}
                 onChange={(e) => setFilters(prev => ({ ...prev, limit: parseInt(e.target.value) }))}
               >
@@ -266,7 +266,7 @@ export default function AdminSecurityLogsPage() {
                     {categoryLogs.map((log) => (
                       <div
                         key={log.id}
-                        className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
+                        className="border rounded-sm p-4 hover:bg-muted/50 transition-colors"
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1 space-y-2">

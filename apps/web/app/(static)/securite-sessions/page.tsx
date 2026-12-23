@@ -8,17 +8,17 @@ export const metadata = {
 export default function SessionSafetyPage() {
   return (
     <div className="max-w-3xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-semibold">Sécurité des sessions</h1>
+      <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Sécurité des sessions</h1>
       <p className="mt-2 text-muted-foreground">
         Dernière mise à jour : 28 décembre 2025 – Version v1.1.0
       </p>
 
       <section className="mt-6 space-y-4">
-        <div className="bg-blue-100 dark:bg-blue-950/30 p-4 rounded-lg border-2 border-blue-400 dark:border-blue-800/50">
-          <p className="font-semibold text-blue-900 dark:text-blue-100">
+        <div className="bg-muted dark:bg-card p-4 rounded-sm border-2 border-border dark:border-border">
+          <p className="font-semibold text-foreground dark:text-foreground">
             🔞 L&apos;utilisation de Blob est strictement réservée aux personnes majeures (18 ans et plus).
           </p>
-          <p className="mt-2 text-blue-800 dark:text-blue-200 text-sm">
+          <p className="mt-2 text-foreground dark:text-foreground text-sm">
             Les sports de glisse comportent des risques. En tant qu&apos;utilisateur majeur, tu es pleinement responsable de tes choix et de ta sécurité.
           </p>
         </div>

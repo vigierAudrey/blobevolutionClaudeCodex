@@ -214,7 +214,7 @@ export default function AdminUsers() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Gestion des utilisateurs</h1>
+            <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Gestion des utilisateurs</h1>
             <p className="text-muted-foreground">
               Administration des comptes utilisateurs
             </p>
@@ -284,7 +284,7 @@ export default function AdminUsers() {
         <CardContent>
           <div className="space-y-4">
             {users.map((user) => (
-              <div key={user.id} className="border rounded-lg p-4">
+              <div key={user.id} className="border rounded-sm p-4">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div className="min-w-0">
                     <div className="flex items-start gap-2">

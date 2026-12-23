@@ -113,7 +113,7 @@ export default function AdminRetentionPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Rétention & exports</h1>
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Rétention & exports</h1>
           <p className="text-muted-foreground">
             Pilotage de la rétention, des exports de preuve et de la purge RGPD.
           </p>
@@ -144,19 +144,19 @@ export default function AdminRetentionPage() {
           <CardDescription>Contrôles automatiques des données personnelles et de la purge.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="border rounded-md p-4">
+          <div className="border rounded-sm p-4">
             <p className="text-sm text-muted-foreground">Sessions expirées</p>
             <p className="text-2xl font-semibold">{report?.details.expiredSessionsCount ?? 0}</p>
           </div>
-          <div className="border rounded-md p-4">
+          <div className="border rounded-sm p-4">
             <p className="text-sm text-muted-foreground">Tokens expirés</p>
             <p className="text-2xl font-semibold">{report?.details.expiredTokensCount ?? 0}</p>
           </div>
-          <div className="border rounded-md p-4">
+          <div className="border rounded-sm p-4">
             <p className="text-sm text-muted-foreground">Comptes supprimés en attente anonymisation</p>
             <p className="text-2xl font-semibold">{report?.details.unanonymizedDeletedUsers ?? 0}</p>
           </div>
-          <div className="border rounded-md p-4">
+          <div className="border rounded-sm p-4">
             <p className="text-sm text-muted-foreground">Comptes supprimés à purger (&gt; 10 ans)</p>
             <p className="text-2xl font-semibold">{report?.details.oldDeletedUsersAwaitingPurge ?? 0}</p>
           </div>
@@ -193,7 +193,7 @@ export default function AdminRetentionPage() {
           {exportError && <p className="text-sm text-red-600">{exportError}</p>}
           <div className="space-y-3">
             {exports.map((item) => (
-              <div key={item.id} className="border rounded-md p-3 text-sm">
+              <div key={item.id} className="border rounded-sm p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-medium">{item.scope}</p>
@@ -231,7 +231,7 @@ export default function AdminRetentionPage() {
           </Button>
           {purgeError && <p className="text-sm text-red-600">{purgeError}</p>}
           {purgeResult && !purgeError && (
-            <div className="border rounded-md p-4 bg-muted/60 space-y-2 text-sm">
+            <div className="border rounded-sm p-4 bg-muted/60 space-y-2 text-sm">
               <p className="font-semibold">{purgeResult.message}</p>
               <p className="text-muted-foreground">{purgeResult.result.summary}</p>
               <p className="text-muted-foreground">
@@ -261,7 +261,7 @@ export default function AdminRetentionPage() {
           </div>
 
           {archiveResult && (
-            <div className="border rounded-md p-4 bg-muted/50">
+            <div className="border rounded-sm p-4 bg-muted/50">
               <pre className="text-xs whitespace-pre-wrap">
                 {JSON.stringify(archiveResult, null, 2)}
               </pre>

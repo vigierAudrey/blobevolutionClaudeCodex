@@ -118,7 +118,7 @@ export default function AdminHealthPage() {
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold">État système</h1>
+        <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">État système</h1>
         <p className="text-muted-foreground text-sm">
           Cockpit pré-production : infrastructure, sauvegardes, disque, version, alertes.
         </p>

@@ -105,7 +105,7 @@ export default function AdminBroadcastPage() {
       </div>
 
       <div>
-        <h1 className="text-3xl font-bold">Diffusion admin</h1>
+        <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Diffusion admin</h1>
         <p className="text-muted-foreground">
           Envoyer un message dans la messagerie des riders et pros (conversation Admin → utilisateur).
         </p>

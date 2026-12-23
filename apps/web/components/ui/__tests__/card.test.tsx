@@ -14,7 +14,7 @@ describe('Card components', () => {
     render(<Card data-testid="card" className="custom" />);
 
     const card = screen.getByTestId('card');
-    expect(card).toHaveClass('rounded-xl');
+    expect(card).toHaveClass('rounded-sm');
     expect(card).toHaveClass('custom');
   });
 
@@ -30,7 +30,7 @@ describe('Card components', () => {
       </Card>,
     );
 
-    expect(screen.getByText('Title')).toHaveClass('text-2xl');
+    expect(screen.getByText('Title')).toHaveClass('text-xl');
     expect(screen.getByText('Description')).toHaveClass('text-sm');
     expect(screen.getByText('Body')).toHaveClass('content-class');
     expect(screen.getByText('Footer')).toHaveClass('footer-class');

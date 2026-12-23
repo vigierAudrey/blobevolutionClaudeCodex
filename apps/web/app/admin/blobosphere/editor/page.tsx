@@ -229,7 +229,7 @@ function BlobosphereEditorContent() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Blobosphère — Éditeur interne</h1>
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Blobosphère — Éditeur interne</h1>
           <p className="text-muted-foreground">Créer, modifier et publier des articles MDX</p>
         </div>
         <Button variant="outline" onClick={() => router.push('/admin/blobosphere')}>Retour</Button>
@@ -253,7 +253,7 @@ function BlobosphereEditorContent() {
               </div>
               <div>
                 <Label>Catégorie</Label>
-                <select className="h-9 w-full rounded-md border px-3" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+                <select className="h-9 w-full rounded-sm border px-3" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
                   <option value="surf">surf</option>
                   <option value="kitesurf">kitesurf</option>
                   <option value="communaute">communaute</option>
@@ -262,7 +262,7 @@ function BlobosphereEditorContent() {
               </div>
               <div>
                 <Label>Statut</Label>
-                <select className="h-9 w-full rounded-md border px-3" value={status} onChange={(e) => setStatus(normalizeBlobosphereStatus(e.target.value))}>
+                <select className="h-9 w-full rounded-sm border px-3" value={status} onChange={(e) => setStatus(normalizeBlobosphereStatus(e.target.value))}>
                   {BLOBOSPHERE_STATUSES.map((workflowStatus) => (
                     <option key={workflowStatus} value={workflowStatus}>{workflowStatus}</option>
                   ))}
@@ -299,7 +299,7 @@ function BlobosphereEditorContent() {
           markdown={body}
           frontmatter={{ title, tags: tags.split(',').map(s => s.trim()).filter(Boolean) }}
         />
-        <div className="md:col-span-2 space-y-3 border rounded-lg p-4">
+        <div className="md:col-span-2 space-y-3 border rounded-sm p-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-medium">Prévisualisation depuis les fichiers (via `/blobosphere`).</p>
             <Button variant="outline" size="sm" onClick={refreshPublishedPreview} disabled={previewLoading || !slug}>
@@ -342,7 +342,7 @@ function BlobosphereEditorContent() {
           {items.map((it) => (
             <button
               key={`${it.category}/${it.slug}`}
-              className="w-full text-left rounded-md border px-3 py-2 hover:bg-muted"
+              className="w-full text-left rounded-sm border px-3 py-2 hover:bg-muted"
               onClick={() => router.push(`/admin/blobosphere/editor?category=${it.category}&slug=${it.slug}`)}
             >
               <div className="flex items-center justify-between">

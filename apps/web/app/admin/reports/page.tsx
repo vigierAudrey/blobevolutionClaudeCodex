@@ -154,7 +154,7 @@ export default function AdminReportsPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">Signalements</h1>
+            <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Signalements</h1>
             <p className="text-muted-foreground">
               File de traitement et historique métier des décisions de modération.
             </p>
@@ -183,7 +183,7 @@ export default function AdminReportsPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <Clock className="h-5 w-5 text-blue-500" />
+              <Clock className="h-5 w-5 text-foreground" />
               <div>
                 <p className="text-sm text-muted-foreground">En attente</p>
                 <p className="text-2xl font-bold">{summary.pending}</p>
@@ -237,7 +237,7 @@ export default function AdminReportsPage() {
           )}
 
           {tab === 'pending' && filteredPending.map((report) => (
-            <div key={report.id} className="border rounded-md p-4 space-y-3">
+            <div key={report.id} className="border rounded-sm p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-medium">{report.reportedProfile.displayName || 'Profil sans nom'}</p>
@@ -277,7 +277,7 @@ export default function AdminReportsPage() {
           ))}
 
           {tab === 'history' && filteredHistory.map((item) => (
-            <div key={item.id} className="border rounded-md p-4 space-y-3">
+            <div key={item.id} className="border rounded-sm p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-medium">{item.reportedProfile.displayName || 'Profil sans nom'}</p>

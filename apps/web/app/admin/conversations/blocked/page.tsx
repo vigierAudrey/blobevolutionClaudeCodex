@@ -136,7 +136,7 @@ export default function AdminBlockedConversationsPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Blocages actifs</h1>
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Blocages actifs</h1>
           <p className="text-muted-foreground text-sm">
             État courant des blocages et historique métier des événements de blocage.
           </p>
@@ -226,7 +226,7 @@ export default function AdminBlockedConversationsPage() {
           )}
 
           {tab === 'active' && filteredBlocked.map((item) => (
-            <div key={`${item.conversationId}-${item.user.id}`} className="border rounded-md p-4 space-y-3">
+            <div key={`${item.conversationId}-${item.user.id}`} className="border rounded-sm p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Conversation</p>
@@ -275,7 +275,7 @@ export default function AdminBlockedConversationsPage() {
           ))}
 
           {tab === 'history' && filteredHistory.map((item) => (
-            <div key={item.id} className="border rounded-md p-4 space-y-3">
+            <div key={item.id} className="border rounded-sm p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant={item.action === 'UNBLOCK' ? 'secondary' : 'default'}>
                   {item.action}

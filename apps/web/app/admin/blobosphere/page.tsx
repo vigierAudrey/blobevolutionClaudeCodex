@@ -10,7 +10,7 @@ export default function BlobosphereAdminDecapPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">Blobosphère — Décap CMS</h1>
+        <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Blobosphère — Décap CMS</h1>
         <p className="text-muted-foreground">
           L’éditeur Git (Décap CMS) est isolé du reste de l’admin pour éviter toute requête API parasite.
           Utilise cette page pour te connecter via GitHub et modifier les fichiers `.mdx` de la Blobosphère.
@@ -61,7 +61,7 @@ export default function BlobosphereAdminDecapPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-lg border bg-muted/20">
+          <div className="rounded-sm border bg-muted/20">
             <iframe
               title="Decap CMS"
               src="/admin/index.html"

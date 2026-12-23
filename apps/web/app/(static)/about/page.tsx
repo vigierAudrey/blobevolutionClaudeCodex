@@ -1,3 +1,4 @@
+import { BlobPageHeader } from '@/components/blob/BlobPageHeader';
 import { BackBar } from '@/components/BackBar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
@@ -9,6 +10,7 @@ export default function AboutPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-4">
       <BackBar fallbackHref="/dashboard" />
+      <BlobPageHeader title="À propos de Blob" />
       <Card>
         <CardHeader>
           <CardTitle>RGPD & Utilisation des données</CardTitle>

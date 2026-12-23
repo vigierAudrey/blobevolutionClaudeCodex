@@ -26,8 +26,8 @@ export const Default: Story = {
   render: (args) => (
     <Card {...args}>
       <CardHeader>
-        <CardTitle>Planifier un cours</CardTitle>
-        <CardDescription>Définis le sport, la date et le créneau souhaité.</CardDescription>
+        <CardTitle>Demander un cours</CardTitle>
+        <CardDescription>Indique le sport et la date souhaitée pour contacter un pro.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
@@ -51,7 +51,7 @@ export const Default: Story = {
 
 export const WithAccent: Story = {
   args: {
-    className: 'max-w-md border-blue-200 bg-blue-50',
+    className: 'max-w-md border-blob-sand-deep bg-muted',
   },
   render: (args) => (
     <Card {...args}>
@@ -60,7 +60,7 @@ export const WithAccent: Story = {
         <CardDescription>Mets en avant tes meilleurs spots auprès de la communauté.</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-blue-800">
+        <p className="text-sm text-foreground">
           Publie un article et ajoute des photos pour inspirer les riders qui visitent la côte.
         </p>
       </CardContent>

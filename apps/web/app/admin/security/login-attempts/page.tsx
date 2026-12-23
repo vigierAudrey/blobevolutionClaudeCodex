@@ -194,7 +194,7 @@ export default function AdminLoginAttemptsPage() {
               </Button>
             </Link>
             <div>
-              <h1 className="text-3xl font-bold">Tentatives de connexion</h1>
+              <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Tentatives de connexion</h1>
               <p className="text-muted-foreground">
                 Surveillance des connexions et détection des activités suspectes
               </p>
@@ -313,7 +313,7 @@ export default function AdminLoginAttemptsPage() {
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium">Limite:</label>
               <select
-                className="border rounded-md px-3 py-1"
+                className="border rounded-sm px-3 py-1"
                 value={filters.limit}
                 onChange={(e) => setFilters(prev => ({ ...prev, limit: parseInt(e.target.value) }))}
               >
@@ -340,7 +340,7 @@ export default function AdminLoginAttemptsPage() {
           <CardContent>
             <div className="space-y-3">
               {groupedByIpHash.filter(([key]) => key !== 'inconnu').slice(0, 10).map(([ipHash, ipAttempts]) => (
-                <div key={ipHash} className="border rounded-lg p-4 bg-red-50">
+                <div key={ipHash} className="border rounded-sm p-4 bg-red-50">
                   <div className="flex items-center justify-between mb-2">
                     <div>
                       <span className="text-xs text-muted-foreground mr-2">Empreinte IP :</span>
@@ -387,7 +387,7 @@ export default function AdminLoginAttemptsPage() {
                 return (
                   <div
                     key={attempt.id}
-                    className={`border rounded-lg p-4 ${
+                    className={`border rounded-sm p-4 ${
                       isSuspicious ? 'border-red-300 bg-red-50' : 'hover:bg-muted/50'
                     } transition-colors`}
                   >
