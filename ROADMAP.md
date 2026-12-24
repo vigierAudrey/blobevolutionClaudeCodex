@@ -202,9 +202,9 @@ Risque 2026-06-25 :
 Contribution 2026-12-23 (reprise) :
 
 - [x] Maintenance de décembre (#397, fusionnée) : Next.js 15.5 à jour, précision des positions réduite, photos normalisées à la validation, script de mise en conformité des données existantes (à lancer après déploiement).
-- [ ] Données de démonstration E2E du matching (#400) : nécessaire pour que la CI de `main` repasse au vert.
+- [x] Données de démonstration E2E du matching (#400, fusionnée) : CI de la PR validée ; déploiement à confirmer.
 - [ ] Pages d'information (#398) : mentions légales et politique de confidentialité, à compléter avant publication.
-- [ ] Configuration (#402), dépendances de l'API (#399), matching (#401), design et accessibilité, ménage de la racine : PR en brouillon.
+- [ ] Configuration (#402), dépendances de l'API (#399), matching (#401), design et accessibilité, ménage de la racine : PR en cours de validation.
 - Risque : plusieurs purges annoncées (preuves de consentement cookies, notifications, conversations archivées) ne sont pas planifiées automatiquement.
 - Risque : `nodemailer` 10, `zod` 4 et Next.js 16 demandent une montée de version majeure (non planifiée).
 
