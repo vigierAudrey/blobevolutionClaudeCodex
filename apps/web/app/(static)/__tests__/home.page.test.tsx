@@ -148,6 +148,11 @@ describe('Static Home page', () => {
     // Routes À propos
     expectLinkWithHref(footer, /Pourquoi Blob/i, '/#why-blob');
     expectLinkWithHref(footer, /Se connecter/i, '/login');
+
+    // Liens légaux
+    expectLinkWithHref(footer, /^Mentions légales$/i, '/mentions-legales');
+    expectLinkWithHref(footer, /Confidentialité/i, '/confidentialite');
+    expectLinkWithHref(footer, /^CGU$/i, '/terms');
   });
 
   it('ne contient pas de liens vers /matching ou /lesson-request directs', () => {

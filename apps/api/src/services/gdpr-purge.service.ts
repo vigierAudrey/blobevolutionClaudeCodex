@@ -4,6 +4,14 @@ import { secureLogger } from '../utils/secure-logger';
 import { archiveBookingsBulk } from '../lib/booking-archive';
 import { retentionExportArtifactService } from './retention-export-artifact.service';
 
+/** Délai de réflexion annoncé à la demande de suppression de compte (annulable pendant ce délai). */
+export const ACCOUNT_DELETION_GRACE_DAYS = 30;
+
+/** Date avant laquelle une demande de suppression est définitive et le profil peut être anonymisé. */
+export function accountAnonymizationThreshold(now: Date): Date {
+  return new Date(now.getTime() - ACCOUNT_DELETION_GRACE_DAYS * 24 * 60 * 60 * 1000);
+}
+
 export interface GDPRTechnicalStats {
   sessionsDeleted: number;
   tokensDeleted: number;
@@ -354,8 +362,8 @@ export class GDPRPurgeService {
       });
     }
 
-    // PHASE 1: Anonymiser profils détaillés après 7 jours
-    const phase1Threshold = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    // PHASE 1: Anonymiser profils détaillés à la fin du délai de réflexion
+    const phase1Threshold = accountAnonymizationThreshold(now);
     const phase1Users = await prisma.user.findMany({
       where: {
         deletedAt: { not: null, lt: phase1Threshold },
@@ -615,7 +623,7 @@ export class GDPRPurgeService {
       where: { expiresAt: { lt: now } }
     });
 
-    const phase1Threshold = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const phase1Threshold = accountAnonymizationThreshold(now);
     const unanonymizedUsers = await prisma.user.count({
       where: {
         deletedAt: { not: null, lt: phase1Threshold },

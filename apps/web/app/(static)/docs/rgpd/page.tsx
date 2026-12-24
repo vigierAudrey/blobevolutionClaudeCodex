@@ -46,6 +46,14 @@ export default function RgpdSummaryPage() {
             </p>
           </section>
 
+          <p className="text-sm">
+            Tout le détail (prestataires, durées de conservation, contact) est dans la{' '}
+            <Link href="/confidentialite" className="underline text-primary">
+              politique de confidentialité
+            </Link>
+            .
+          </p>
+
           <div className="pt-4 border-t flex flex-wrap gap-4">
             <Link href="/about" className="underline text-primary">
               Retour à la page À propos
