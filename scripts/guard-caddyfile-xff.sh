@@ -11,7 +11,7 @@
 #
 # Ce guard vérifie également que .env.vps.example ne mélange pas les subnets VPS / blobsurf.
 #   docker-compose.vps.yml     → réseau 172.21.0.0/16 → TRUSTED_PROXY_IPS=172.21.0.0/16
-#   docker-compose.blobsurf.yml → réseau 172.22.0.0/16 → TRUSTED_PROXY_IPS=172.22.0.0/16
+#   docs/archive/docker-compose.blobsurf.yml → réseau 172.22.0.0/16 → TRUSTED_PROXY_IPS=172.22.0.0/16
 #   Inverser les deux = CSRF_NO_SECRET (session cookie non émis car req.secure=false)
 #
 # Usage : bash scripts/guard-caddyfile-xff.sh   (depuis la racine du repo)
@@ -42,12 +42,12 @@ fi
 
 if [ -f "$VPS_EXAMPLE" ]; then
   # Le subnet VPS est 172.21.0.0/16 (docker-compose.vps.yml).
-  # 172.22.0.0/16 est le subnet blobsurf (docker-compose.blobsurf.yml) — confusion interdite.
+  # 172.22.0.0/16 est le subnet blobsurf (docs/archive/docker-compose.blobsurf.yml) — confusion interdite.
   if grep -n 'TRUSTED_PROXY_IPS=172\.22\.' "$VPS_EXAMPLE"; then
     echo "" >&2
     echo "GUARD FAIL: $VPS_EXAMPLE référence le subnet blobsurf (172.22.x.x) pour TRUSTED_PROXY_IPS." >&2
     echo "  docker-compose.vps.yml utilise 172.21.0.0/16 → TRUSTED_PROXY_IPS=172.21.0.0/16." >&2
-    echo "  172.22.0.0/16 est réservé à docker-compose.blobsurf.yml." >&2
+    echo "  172.22.0.0/16 est réservé à docs/archive/docker-compose.blobsurf.yml." >&2
     ERRORS=$((ERRORS + 1))
   fi
 fi

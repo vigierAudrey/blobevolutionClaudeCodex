@@ -3,7 +3,7 @@
 Périmètre : VPS Hetzner Ubuntu, stack active `docker-compose.vps.yml` (`name: blobconnect-vps`).
 Niveau : opérationnel minimal — pas de Loki/Grafana pour la bêta.
 
-Note legacy : `docker-compose.blobsurf.yml` existe encore dans le dépôt pour historique,
+Note legacy : `docs/archive/docker-compose.blobsurf.yml` existe encore dans le dépôt pour historique,
 mais ne doit pas être utilisé comme cible des commandes d'exploitation VPS actuelles.
 
 ---

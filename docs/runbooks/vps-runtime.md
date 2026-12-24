@@ -268,7 +268,7 @@ Rappel des subnets par stack :
 | Stack                        | Subnet Docker    | TRUSTED_PROXY_IPS |
 |------------------------------|------------------|-------------------|
 | `docker-compose.vps.yml`     | 172.21.0.0/16    | 172.21.0.0/16     |
-| `docker-compose.blobsurf.yml`| 172.22.0.0/16    | 172.22.0.0/16     |
+| `docs/archive/docker-compose.blobsurf.yml`| 172.22.0.0/16    | 172.22.0.0/16     |
 
 Ne jamais croiser ces valeurs entre les deux stacks.
 
