@@ -201,20 +201,50 @@ describe('Matching : scénarios avec profils fictifs', () => {
     expect(names(await search({}).expect(200))).toEqual(['Nouveau']);
   });
 
-  it('blocage : une personne bloquée dans la messagerie ne revient pas dans le matching (dans les deux sens)', async () => {
+  it.each(['searcher', 'candidate'] as const)('blocage individuel (%s) : le profil bloqué ne revient pas', async (blocker) => {
     const { user: blocked } = await createRider({ name: 'Bloqué' });
     await createRider({ name: 'Libre' });
     await prisma.conversation.create({
       data: {
         members: {
           create: [
-            { userId: searcherId, blockedAt: new Date() },
-            { userId: blocked.id },
+            { userId: searcherId, blockedAt: blocker === 'searcher' ? new Date() : null },
+            { userId: blocked.id, blockedAt: blocker === 'candidate' ? new Date() : null },
           ],
         },
       },
     });
     expect(names(await search({}).expect(200))).toEqual(['Libre']);
+  });
+
+  it.each(['searcher', 'candidate'] as const)('blocage de groupe (%s) : ne bloque pas individuellement les membres', async (blocker) => {
+    const { user: first } = await createRider({ name: 'Premier' });
+    const { user: second } = await createRider({ name: 'Second' });
+    await prisma.conversation.create({
+      data: {
+        members: {
+          create: [
+            { userId: searcherId, blockedAt: blocker === 'searcher' ? new Date() : null },
+            { userId: first.id, blockedAt: blocker === 'candidate' ? new Date() : null },
+            { userId: second.id },
+          ],
+        },
+      },
+    });
+    expect(names(await search({}).expect(200)).sort()).toEqual(['Premier', 'Second']);
+
+    // Une conversation individuelle bloquée reste prioritaire sur le groupe.
+    await prisma.conversation.create({
+      data: {
+        members: {
+          create: [
+            { userId: searcherId },
+            { userId: first.id, blockedAt: new Date() },
+          ],
+        },
+      },
+    });
+    expect(names(await search({}).expect(200))).toEqual(['Second']);
   });
 
   it('compte en cours de suppression : ne revient pas', async () => {
