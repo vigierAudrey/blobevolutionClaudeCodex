@@ -72,6 +72,15 @@ describe('AdBanner', () => {
     expect(mockLoadAdSense).not.toHaveBeenCalled();
   });
 
+  it('does not load AdSense when ad storage is refused (limited)', () => {
+    mockUseConsent.mockReturnValue(baseConsent({ consentMode: 'limited' }));
+
+    render(<AdBanner slot="test-slot" />);
+
+    expect(mockLoadAdSense).not.toHaveBeenCalled();
+    expect(document.querySelector('ins.adsbygoogle')).toBeNull();
+  });
+
   it('renders AdSense tag with NPA when consent mode is npa', async () => {
     mockUseConsent.mockReturnValue(
       baseConsent({

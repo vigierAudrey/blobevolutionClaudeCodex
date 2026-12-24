@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import rateLimit from 'express-rate-limit';
 import { hashIpForRateLimitKey } from '../../lib/hash-ip';
 import { createHash } from 'crypto';
 import { z, ZodError } from 'zod';
@@ -300,7 +300,7 @@ const conversationsListLimiter = createLazyCustomRateLimiter(
     keyGenerator: (req: Request) => {
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      const ipToken = ipKeyGenerator(canonicalIp);
+      const ipToken = hashIpForRateLimitKey(canonicalIp);
       return userId ? `conversation_list:user:${userId}` : `conversation_list:ip:${ipToken}`;
     },
     handler: buildEnvelopeAwareRateLimitHandler(
@@ -322,7 +322,7 @@ const conversationMessagesReadLimiter = createLazyCustomRateLimiter(
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       const conversationId = req.params.id ?? 'unknown';
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      const ipToken = ipKeyGenerator(canonicalIp);
+      const ipToken = hashIpForRateLimitKey(canonicalIp);
       return userId
         ? `conversation_messages_read:user:${userId}:conversation:${conversationId}`
         : `conversation_messages_read:ip:${ipToken}:conversation:${conversationId}`;
@@ -345,7 +345,7 @@ const conversationMessagesGlobalLimiter = createLazyCustomRateLimiter(
     keyGenerator: (req: Request) => {
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      const ipToken = ipKeyGenerator(canonicalIp);
+      const ipToken = hashIpForRateLimitKey(canonicalIp);
       return userId ? `conversation_messages_global:user:${userId}` : `conversation_messages_global:ip:${ipToken}`;
     },
     handler: buildEnvelopeAwareRateLimitHandler(
@@ -367,7 +367,7 @@ const conversationMessagesPerConversationLimiter = createLazyCustomRateLimiter(
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       const conversationId = req.params.id ?? 'unknown';
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      const ipToken = ipKeyGenerator(canonicalIp);
+      const ipToken = hashIpForRateLimitKey(canonicalIp);
       return userId
         ? `conversation_messages:user:${userId}:conversation:${conversationId}`
         : `conversation_messages:ip:${ipToken}:conversation:${conversationId}`;
@@ -1058,7 +1058,7 @@ const openConversationLimiter = createLazyCustomRateLimiter(
       const userId = (req as Request & { user?: { id?: string } }).user?.id;
       if (userId) return `conversation_open:user:${userId}`;
       const canonicalIp = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return ipKeyGenerator(canonicalIp);
+      return hashIpForRateLimitKey(canonicalIp);
     },
     handler: buildEnvelopeAwareRateLimitHandler(
       'Merci, message déjà envoyé récemment. Réessaie dans quelques instants.',

@@ -2,7 +2,7 @@
 # output: standalone dans next.config.mjs → binaire autonome.
 # NEXT_PUBLIC_API_URL doit être passé au build (variable public baked-in).
 
-FROM node:22-bullseye AS builder
+FROM node:22-bookworm AS builder
 
 WORKDIR /workspace
 
@@ -47,14 +47,19 @@ ENV NEXT_PUBLIC_FIREBASE_VAPID_KEY=${NEXT_PUBLIC_FIREBASE_VAPID_KEY}
 RUN pnpm --filter @blobinfini/web build
 
 # Runtime : standalone Next.js
-FROM node:22-bullseye-slim
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
-# Le build standalone contient tout le nécessaire
-COPY --from=builder /workspace/apps/web/.next/standalone ./
-COPY --from=builder /workspace/apps/web/.next/static ./apps/web/.next/static
-COPY --from=builder /workspace/apps/web/public ./apps/web/public
+# Le build standalone contient tout le nécessaire.
+# Fichiers appartenant à l'utilisateur non-root 'node' (UID 1000) : Next.js peut
+# écrire son cache (.next/cache) sans droits root.
+COPY --from=builder --chown=node:node /workspace/apps/web/.next/standalone ./
+COPY --from=builder --chown=node:node /workspace/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder --chown=node:node /workspace/apps/web/public ./apps/web/public
+
+# Port 3000 >= 1024 : bindable sans privilège.
+USER node
 
 EXPOSE 3000
 

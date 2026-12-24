@@ -9,12 +9,11 @@ import { passwordSchema } from '../../utils/password-validator';
 import { createLazyCustomRateLimiter, createLazyRateLimiter } from '../../middleware/enhanced-rate-limit';
 import { secureLogger } from '../../utils/secure-logger';
 import { getClientIp } from '../../lib/client-ip';
-import { hashIpHmac } from '../../lib/hash-ip';
+import { hashIpHmac, hashIpForRateLimitKey } from '../../lib/hash-ip';
 import { hashEmailHmac } from '../../lib/hash-email';
 import { securityEventAlertService } from '../../services/security-event-alert.service';
 import { bindAuthenticatedSessionUser, rotateAuthenticatedSession } from './auth-session-context';
 import { enforceAdminAllowedIp, grantAdminStepUp, revalidateAdminRole, resolveAdminStepUpBinding } from '../admin/admin.security-guard';
-import { ipKeyGenerator } from 'express-rate-limit';
 import { FRANCE_ONLY_COUNTRY_CODE, isFranceLaunchGuardError } from '../../lib/france-launch-guard';
 import { buildLoginAttemptData } from './login-attempt.util';
 import { disconnectUserSockets } from '../../lib/socket';
@@ -162,7 +161,7 @@ const registerEmailLimiter = createLazyCustomRateLimiter(
         return `auth_register:email:${hashEmailHmac(email)}`;
       }
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `auth_register:noemail:${ipKeyGenerator(ip)}`;
+      return `auth_register:noemail:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (req: Request, res: Response) => {
       const retryAfter = res.get('Retry-After');
@@ -195,7 +194,7 @@ const registerIpLimiter = createLazyCustomRateLimiter(
     legacyHeaders: false,
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `auth_register:ip:${ipKeyGenerator(ip)}`;
+      return `auth_register:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (req: Request, res: Response) => {
       const retryAfter = res.get('Retry-After');
@@ -230,7 +229,7 @@ const loginIpLimiter = createLazyCustomRateLimiter(
     // so that an attacker cannot reset their budget by interleaving valid credentials.
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `auth_login:ip:${ipKeyGenerator(ip)}`;
+      return `auth_login:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (req: Request, res: Response) => {
       const retryAfter = res.get('Retry-After');
@@ -265,7 +264,7 @@ const loginAccountIpLimiter = createLazyCustomRateLimiter(
     // skipSuccessfulRequests intentionally omitted: same rationale as loginIpLimiter.
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      const ipToken = ipKeyGenerator(ip);
+      const ipToken = hashIpForRateLimitKey(ip);
       const email = extractLoginEmail(req);
       return email ? `auth_login:email:${hashEmailHmac(email)}:ip:${ipToken}` : `auth_login:ip:${ipToken}`;
     },
@@ -314,7 +313,7 @@ const loginEmailLimiter = createLazyCustomRateLimiter(
       if (!email) {
         // No email in body: charge against IP only (no double-cost on loginIpLimiter key)
         const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-        return `auth_login:noemail:${ipKeyGenerator(ip)}`;
+        return `auth_login:noemail:${hashIpForRateLimitKey(ip)}`;
       }
       return `auth_login:email_only:${hashEmailHmac(email)}`;
     },
@@ -355,7 +354,7 @@ const verify2FALimiter = createLazyCustomRateLimiter(
     legacyHeaders: false,
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `verify_2fa:ip:${ipKeyGenerator(ip)}`;
+      return `verify_2fa:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (_req: Request, res: Response) => {
       res.status(429).json({
@@ -373,7 +372,7 @@ const stepUpLimiter = createLazyRateLimiter('AUTH', {
   keyGenerator: (req: Request & { user?: { id?: string }; canonicalIp?: string }): string => {
     const userId = req.user?.id;
     const ip = req.canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-    return userId ? `step_up:${userId}` : `step_up:ip:${ipKeyGenerator(ip)}`;
+    return userId ? `step_up:${userId}` : `step_up:ip:${hashIpForRateLimitKey(ip)}`;
   },
 });
 
@@ -393,7 +392,7 @@ const resendVerificationIpLimiter = createLazyCustomRateLimiter(
     legacyHeaders: false,
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `resend_verification:ip:${ipKeyGenerator(ip)}`;
+      return `resend_verification:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (_req: Request, res: Response) => {
       res.status(429).json({
@@ -772,7 +771,7 @@ const forgotPasswordIpLimiter = createLazyCustomRateLimiter(
     legacyHeaders: false,
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `forgot_password:ip:${ipKeyGenerator(ip)}`;
+      return `forgot_password:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (_req: Request, res: Response) => {
       res.status(429).json({
@@ -939,7 +938,7 @@ const twoFaSendLimiter = createLazyCustomRateLimiter(
         return `2fa_send:email:${hashEmailHmac(email)}`;
       }
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `2fa_send:ip:${ipKeyGenerator(ip)}`;
+      return `2fa_send:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (_req: Request, res: Response) => {
       res.status(429).json({
@@ -960,7 +959,7 @@ const twoFaSendIpLimiter = createLazyCustomRateLimiter(
     legacyHeaders: false,
     keyGenerator: (req: Request) => {
       const ip = (req as Request & { canonicalIp?: string }).canonicalIp ?? getClientIp(req) ?? req.socket?.remoteAddress ?? '';
-      return `2fa_send:ip:${ipKeyGenerator(ip)}`;
+      return `2fa_send:ip:${hashIpForRateLimitKey(ip)}`;
     },
     handler: (_req: Request, res: Response) => {
       res.status(429).json({

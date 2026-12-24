@@ -2,6 +2,7 @@ import './config/loadEnv';
 
 // Validate production environment variables (fail-fast on insecure defaults)
 import { validateProductionEnv, validateBruteForceEnv, validateAdminStatsCacheEnv } from './lib/env-validation';
+import { isApiDocsEnabled } from './lib/api-docs';
 validateProductionEnv();
 validateBruteForceEnv();
 validateAdminStatsCacheEnv();
@@ -490,45 +491,47 @@ export function createApp() {
   // CSRF token endpoint (GET requests are not protected)
   app.get('/csrf-token', getCSRFToken);
 
-  // OpenAPI specification & Swagger UI
-  app.get('/openapi.yaml', (_req, res) => {
-    const specPath = resolveOpenApiSpecPath();
-    if (!specPath) {
-      secureLogger.warn('OPENAPI_LOAD_FAILED', {
-        error: `OpenAPI spec not found in candidates: ${OPENAPI_SPEC_CANDIDATES.join(', ')}`,
-      });
-      return res.status(500).json({ error: 'OpenAPI specification unavailable' });
-    }
-    res.sendFile(specPath);
-  });
-
-  app.get('/openapi.json', (_req, res) => {
-    const document = loadOpenApiDocument();
-    if (!document) {
-      return res.status(500).json({ error: 'OpenAPI specification unavailable' });
-    }
-    res.json(document);
-  });
-
-  const swaggerDocument = loadOpenApiDocument();
-  if (swaggerDocument) {
-    const swaggerOptions = {
-      explorer: true,
-      customSiteTitle: 'Blob API – Swagger UI',
-      swaggerOptions: {
-        deepLinking: true
+  // OpenAPI specification & Swagger UI (fermées en production sauf API_DOCS_ENABLED=true)
+  if (isApiDocsEnabled()) {
+    app.get('/openapi.yaml', (_req, res) => {
+      const specPath = resolveOpenApiSpecPath();
+      if (!specPath) {
+        secureLogger.warn('OPENAPI_LOAD_FAILED', {
+          error: `OpenAPI spec not found in candidates: ${OPENAPI_SPEC_CANDIDATES.join(', ')}`,
+        });
+        return res.status(500).json({ error: 'OpenAPI specification unavailable' });
       }
-    };
-    app.use(
-      '/api/docs',
-      swaggerUi.serve,
-      (_req: Request, res: Response) => {
-        const scriptNonce = res.locals.cspNonceScript as string | undefined;
-        const styleNonce = res.locals.cspNonceStyle as string | undefined;
-        const html = swaggerUi.generateHTML(swaggerDocument, swaggerOptions);
-        res.send(applyNoncesToHtml(html, scriptNonce, styleNonce));
+      res.sendFile(specPath);
+    });
+
+    app.get('/openapi.json', (_req, res) => {
+      const document = loadOpenApiDocument();
+      if (!document) {
+        return res.status(500).json({ error: 'OpenAPI specification unavailable' });
       }
-    );
+      res.json(document);
+    });
+
+    const swaggerDocument = loadOpenApiDocument();
+    if (swaggerDocument) {
+      const swaggerOptions = {
+        explorer: true,
+        customSiteTitle: 'Blob API – Swagger UI',
+        swaggerOptions: {
+          deepLinking: true
+        }
+      };
+      app.use(
+        '/api/docs',
+        swaggerUi.serve,
+        (_req: Request, res: Response) => {
+          const scriptNonce = res.locals.cspNonceScript as string | undefined;
+          const styleNonce = res.locals.cspNonceStyle as string | undefined;
+          const html = swaggerUi.generateHTML(swaggerDocument, swaggerOptions);
+          res.send(applyNoncesToHtml(html, scriptNonce, styleNonce));
+        }
+      );
+    }
   }
 
   // Apply CSRF protection to all routes

@@ -12,14 +12,13 @@ import { sanitizeStoredImage } from '../../lib/image-sanitize';
 import crypto from 'crypto';
 import { gdprExportService } from '../../services/gdpr-export.service';
 import { sendAccountDeletionCancelledEmail, sendAccountDeletionEmail } from '../../lib/mailer';
-import { ipKeyGenerator } from 'express-rate-limit';
 import { requireProRole } from './pro.guard';
 import { secureLogger } from '../../utils/secure-logger';
 import { computeZoneLarge, recordServerAnalyticsEvent } from '../../services/analytics/events.service';
 import { createGeoEndpointLimiter, createLazyCustomRateLimiter } from '../../middleware/enhanced-rate-limit';
 import { getProDashboardStats } from '../../services/pro-dashboard.service';
 import { getClientIp } from '../../lib/client-ip';
-import { hashIpHmacSafe } from '../../lib/hash-ip';
+import { hashIpHmacSafe, hashIpForRateLimitKey } from '../../lib/hash-ip';
 import { assertFranceLaunchProProfile, isFranceLaunchGuardError } from '../../lib/france-launch-guard';
 import { generateUniqueProSlug, validatePublicCity, PUBLIC_CITY_MAX_LENGTH } from '../../lib/pro-slug';
 import { coarsenCoordinate, LESSON_SPOT_DECIMALS } from '../../lib/location-precision';
@@ -46,7 +45,7 @@ const exportRateLimiter = createLazyCustomRateLimiter({
       return `user:${userId}`;
     }
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    return ip ? ipKeyGenerator(ip) : 'anonymous';
+    return ip ? hashIpForRateLimitKey(ip) : 'anonymous';
   },
 }, 'pro_export');
 
@@ -63,7 +62,7 @@ const profileUpdateLimiter = createLazyCustomRateLimiter({
       return `user:${userId}:profile_update`;
     }
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    return ip ? ipKeyGenerator(ip) : 'anonymous';
+    return ip ? hashIpForRateLimitKey(ip) : 'anonymous';
   },
   handler: (req: any, res: any) => {
     const userId = (req as any).user?.id;
@@ -96,7 +95,7 @@ const uploadUrlRateLimiter = createLazyCustomRateLimiter({
     const userId = (req as any).user?.id;
     if (userId) return `upload_url:user:${userId}`;
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    return ip ? `upload_url:ip:${ipKeyGenerator(ip)}` : 'upload_url:anonymous';
+    return ip ? `upload_url:ip:${hashIpForRateLimitKey(ip)}` : 'upload_url:anonymous';
   },
   handler: (_req: any, res: any) => {
     res.status(429).json({ error: 'RATE_LIMIT_EXCEEDED', message: 'Trop de tentatives. Réessayez dans une heure.' });
@@ -114,7 +113,7 @@ const finalizeRateLimiter = createLazyCustomRateLimiter({
     const userId = (req as any).user?.id;
     if (userId) return `finalize:user:${userId}`;
     const ip = getClientIp(req) ?? req.socket?.remoteAddress;
-    return ip ? `finalize:ip:${ipKeyGenerator(ip)}` : 'finalize:anonymous';
+    return ip ? `finalize:ip:${hashIpForRateLimitKey(ip)}` : 'finalize:anonymous';
   },
   handler: (_req: any, res: any) => {
     res.status(429).json({ error: 'RATE_LIMIT_EXCEEDED', message: 'Trop de tentatives. Réessayez dans 5 minutes.' });
