@@ -102,7 +102,7 @@ export default async function ProPublicProfilePage({ params }: ProPublicProfileP
       <ProPublicProfileViewTracker slug={profile.slug} />
       <HomeHeader />
 
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
+      <div className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
         <BlobCard mode="sand">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             {profile.photoUrl ? (
@@ -177,7 +177,7 @@ export default async function ProPublicProfilePage({ params }: ProPublicProfileP
             <Link href="/register?next=/matching">Demander un cours</Link>
           </BlobButton>
         </div>
-      </main>
+      </div>
 
       <HomeFooter />
     </div>

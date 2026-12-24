@@ -172,7 +172,7 @@ export default function AdminUserDetailPage() {
             {user.riderProfile.bio && (
               <div>
                 <p className="text-xs text-muted-foreground uppercase mb-1">Bio</p>
-                <p className="text-sm whitespace-pre-line bg-muted/50 rounded-md p-3">{user.riderProfile.bio}</p>
+                <p className="text-sm whitespace-pre-line bg-muted/50 rounded-sm p-3">{user.riderProfile.bio}</p>
               </div>
             )}
 
@@ -229,7 +229,7 @@ export default function AdminUserDetailPage() {
             {user.proProfile.bio && (
               <div>
                 <p className="text-xs text-muted-foreground uppercase mb-1">Bio</p>
-                <p className="text-sm whitespace-pre-line bg-muted/50 rounded-md p-3">{user.proProfile.bio}</p>
+                <p className="text-sm whitespace-pre-line bg-muted/50 rounded-sm p-3">{user.proProfile.bio}</p>
               </div>
             )}
 
@@ -240,7 +240,7 @@ export default function AdminUserDetailPage() {
               ) : (
                 <div className="space-y-2">
                   {user.proProfile.offers.map((offer) => (
-                    <div key={offer.id} className="border rounded-md p-3 text-sm">
+                    <div key={offer.id} className="border rounded-sm p-3 text-sm">
                       <div className="font-medium">{offer.title}</div>
                       <div className="text-muted-foreground">
                         {offer.sport} • {offer.level} • {offer.hourlyRate} €

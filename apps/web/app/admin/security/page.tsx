@@ -56,7 +56,7 @@ export default function AdminSecurityPage() {
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Sécurité Platform</h1>
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Sécurité Platform</h1>
           <p className="text-muted-foreground text-sm mt-1">
             Surveillez la santé technique de la plateforme et accédez aux outils d&apos;investigation.
           </p>

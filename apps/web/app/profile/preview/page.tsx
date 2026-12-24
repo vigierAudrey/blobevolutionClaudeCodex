@@ -200,7 +200,7 @@ export default function ProfilePreviewPage() {
                   className="flex flex-wrap items-center justify-center gap-2 text-2xl font-black uppercase tracking-widest"
                 >
                   {profile.displayName ?? (
-                    <span className="text-lg italic normal-case tracking-normal text-blob-black/56 dark:text-white/40">Nom non défini</span>
+                    <span className="text-lg italic normal-case tracking-normal text-blob-black/64 dark:text-white/60">Nom non défini</span>
                   )}
                   {profile.wantsLesson && (
                     <BlobBadge variant="success">Cours</BlobBadge>
@@ -216,7 +216,7 @@ export default function ProfilePreviewPage() {
                         </BlobBadge>
                       ))
                     : (
-                        <span className="text-sm italic text-blob-black/56 dark:text-white/40">
+                        <span className="text-sm italic text-blob-black/64 dark:text-white/60">
                           Aucune discipline renseignée
                         </span>
                       )

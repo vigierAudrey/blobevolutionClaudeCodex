@@ -61,3 +61,12 @@ export const Disabled: Story = {
     children: 'Désactivé',
   },
 };
+
+export const LongLabel: Story = {
+  args: { children: 'Enregistrer les préférences de notification' },
+  decorators: [(Story) => <div className="w-64"><Story /></div>],
+};
+
+export const Loading: Story = {
+  args: { disabled: true, 'aria-busy': true, children: 'Enregistrement…' },
+};

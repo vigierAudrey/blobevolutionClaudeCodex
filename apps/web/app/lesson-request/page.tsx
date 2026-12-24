@@ -11,7 +11,8 @@ import { apiClient } from '../../lib/apiClient';
 import { useToast } from '../../components/ui/toast';
 import { Spinner } from '../../components/ui/spinner';
 import { Badge } from '../../components/ui/badge';
-import { CalendarDays, GraduationCap, Locate, MapPin, Pencil, Sparkles, Trash2, Users } from 'lucide-react';
+import { CalendarDays, GraduationCap, Locate, MapPin, Pencil, Trash2, Users } from 'lucide-react';
+import { BlobAlert, BlobPageHeader } from '@/components/blob';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,6 +52,7 @@ export default function LessonRequestPage() {
   const [lessonLng, setLessonLng] = useState<number | null>(null);
   const [geolocLoading, setGeolocLoading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -113,7 +115,7 @@ export default function LessonRequestPage() {
           return;
         }
         // Non-auth error (network, server) — don't redirect to login.
-        console.error('Error loading lesson request profile:', err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -167,9 +169,8 @@ export default function LessonRequestPage() {
       setEditing(false);
 
       toast('Demande de cours enregistrée !', 'success');
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : null;
-      toast(message || 'Erreur lors de la sauvegarde', 'error');
+    } catch {
+      toast('Impossible d’enregistrer la demande. Réessaie dans un instant.', 'error');
     } finally {
       setSaving(false);
     }
@@ -199,9 +200,8 @@ export default function LessonRequestPage() {
       setEditing(false);
 
       toast('Demande de cours supprimée', 'success');
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : null;
-      toast(message || 'Erreur lors de la suppression', 'error');
+    } catch {
+      toast('Impossible de supprimer la demande. Réessaie dans un instant.', 'error');
     } finally {
       setDeleting(false);
     }
@@ -211,9 +211,23 @@ export default function LessonRequestPage() {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
         <BackBar fallbackHref="/dashboard" />
-        <div className="flex items-center justify-center py-12">
+        <div className="flex items-center justify-center gap-3 py-12" role="status">
           <Spinner />
+          <span>Chargement de ta demande…</span>
         </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6 pb-10">
+        <BackBar fallbackHref="/dashboard" />
+        <BlobPageHeader title="Demande de cours" />
+        <BlobAlert variant="error" title="Chargement indisponible">
+          Impossible de charger ta demande. Tes informations n’ont pas été modifiées.
+        </BlobAlert>
+        <Button onClick={() => window.location.reload()}>Réessayer</Button>
       </div>
     );
   }
@@ -224,27 +238,12 @@ export default function LessonRequestPage() {
       <div className="max-w-4xl mx-auto space-y-6 pb-10">
         <BackBar fallbackHref="/dashboard" />
 
-        {/* Page Header */}
-        <div className="flex items-center gap-3 pb-2 border-b">
-          <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
-            <GraduationCap className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-foreground">Publie ta demande de cours</h1>
-              <Badge variant="secondary" className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-                <Sparkles className="w-3 h-3 mr-1" />
-                Cours privés
-              </Badge>
-            </div>
-            <p className="text-sm text-muted-foreground">Les moniteurs de la BloboMap Pro peuvent te contacter directement</p>
-          </div>
-        </div>
+        <BlobPageHeader title="Publie ta demande de cours" subtitle="Les moniteurs de la BloboMap Pro peuvent te contacter via la messagerie." />
 
         {/* Recap card */}
         <Card className="border-2 border-green-200 bg-green-50/60 shadow-sm dark:border-green-800 dark:bg-green-950/20">
           <CardHeader className="pb-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="flex h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-green-200 dark:ring-green-800" />
               <CardTitle className="text-base text-green-800 dark:text-green-300">
                 Ta demande est en ligne
@@ -258,7 +257,7 @@ export default function LessonRequestPage() {
             {/* Détails */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {savedRequest.sport && (
-                <div className="flex items-center gap-2 rounded-lg bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
                   <span className="text-base">{sportEmoji[savedRequest.sport]}</span>
                   <div>
                     <p className="text-xs text-muted-foreground">Sport</p>
@@ -268,8 +267,8 @@ export default function LessonRequestPage() {
               )}
 
               {savedRequest.level && (
-                <div className="flex items-center gap-2 rounded-lg bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
-                  <GraduationCap className="w-4 h-4 text-blue-500 shrink-0" />
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
+                  <GraduationCap className="w-4 h-4 text-foreground shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Niveau</p>
                     <p className="font-medium">{levelLabels[savedRequest.level]}</p>
@@ -277,8 +276,8 @@ export default function LessonRequestPage() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-lg bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
-                <Users className="w-4 h-4 text-blue-500 shrink-0" />
+              <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
+                <Users className="w-4 h-4 text-foreground shrink-0" />
                 <div>
                   <p className="text-xs text-muted-foreground">Participants</p>
                   <p className="font-medium">
@@ -288,8 +287,8 @@ export default function LessonRequestPage() {
               </div>
 
               {savedRequest.date && (
-                <div className="flex items-center gap-2 rounded-lg bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60">
-                  <CalendarDays className="w-4 h-4 text-blue-500 shrink-0" />
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm">
+                  <CalendarDays className="w-4 h-4 text-foreground shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Date souhaitée</p>
                     <p className="font-medium">
@@ -304,8 +303,8 @@ export default function LessonRequestPage() {
               )}
 
               {savedRequest.place && (
-                <div className="flex items-center gap-2 rounded-lg bg-white/80 px-3 py-2.5 text-sm dark:bg-slate-900/60 sm:col-span-2">
-                  <MapPin className="w-4 h-4 text-blue-500 shrink-0" />
+                <div className="flex flex-wrap items-center gap-2 rounded-sm bg-card px-3 py-2.5 text-sm sm:col-span-2">
+                  <MapPin className="w-4 h-4 text-foreground shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Lieu / Spot</p>
                     <p className="font-medium">{savedRequest.place}</p>
@@ -355,24 +354,9 @@ export default function LessonRequestPage() {
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <BackBar fallbackHref="/dashboard" />
 
-      {/* Page Header */}
-      <div className="flex items-center gap-3 pb-2 border-b">
-        <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
-          <GraduationCap className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-foreground">Publie ta demande de cours</h1>
-            <Badge variant="secondary" className="bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300">
-              <Sparkles className="w-3 h-3 mr-1" />
-              Cours privés
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground">Les moniteurs de la BloboMap Pro peuvent te contacter directement</p>
-        </div>
-      </div>
+      <BlobPageHeader title="Publie ta demande de cours" subtitle="Les moniteurs de la BloboMap Pro peuvent te contacter via la messagerie." />
 
-      <div className="rounded-3xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900 space-y-2">
+      <div className="rounded-sm border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-100 space-y-2">
         <p>
           ℹ️ Si tu as matché avec d&apos;autres riders, publie <strong>une seule demande commune</strong> pour éviter les doublons.
         </p>
@@ -384,8 +368,8 @@ export default function LessonRequestPage() {
       <form onSubmit={handleSubmit} className="space-y-5">
         <Card className="border-2 shadow-sm">
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="bg-white text-slate-700">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary" className="bg-muted text-foreground">
                 {editing ? 'Modification' : 'Étape unique'}
               </Badge>
               <CardTitle className="text-xl">Paramètres de la demande</CardTitle>
@@ -395,39 +379,40 @@ export default function LessonRequestPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
+            <div className="flex items-center gap-3 p-4 bg-muted rounded-sm">
               <input
                 id="wantsLesson"
                 type="checkbox"
                 checked={wantsLesson}
                 onChange={(e) => setWantsLesson(e.target.checked)}
-                className="w-5 h-5"
+                className="w-5 h-5 shrink-0 accent-blob-black"
               />
-              <label htmlFor="wantsLesson" className="flex items-center gap-2 text-sm font-medium">
-                <GraduationCap className="w-4 h-4 text-blue-600" />
+              <label htmlFor="wantsLesson" className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                <GraduationCap className="w-4 h-4 text-foreground" />
                 Je cherche un cours avec un professionnel
               </label>
             </div>
 
             {wantsLesson && (
               <div className="space-y-4 pt-2">
-                <div className="p-3 bg-blue-50 rounded text-xs text-blue-800">
+                <div className="p-3 bg-muted rounded text-xs text-foreground">
                   Pour éviter les doublons, décidez quel rider soumettra cette demande et renseignez le nombre total de participants (binôme, trio, etc.).
                 </div>
                 <div>
-                  <Label htmlFor="sport" className="mb-2 block">
+                  <Label id="sport-label" className="mb-2 block">
                     Sport <span className="text-red-500">*</span>
                   </Label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div role="group" aria-labelledby="sport-label" className="grid grid-cols-2 gap-3">
                     {(['surf', 'kitesurf'] as Sport[]).map((s) => (
                       <button
                         key={s}
                         type="button"
+                        aria-pressed={lessonSport === s}
                         onClick={() => setLessonSport(s)}
-                        className={`rounded-2xl border-2 px-4 py-4 text-sm font-medium transition ${
+                        className={`min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm border-2 px-4 py-4 text-sm font-medium transition ${
                           lessonSport === s
-                            ? 'border-blue-500 bg-blue-50/80 ring-2 ring-blue-200'
-                            : 'border-input hover:border-blue-200'
+                            ? 'border-border bg-muted ring-2 ring-ring'
+                            : 'border-input hover:border-border'
                         }`}
                       >
                         {s === 'surf' ? '🏄' : '🪁'} {sportLabels[s]}
@@ -464,16 +449,17 @@ export default function LessonRequestPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="level" className="mb-2 block">
+                  <Label id="level-label" className="mb-2 block">
                     Niveau <span className="text-red-500">*</span>
                   </Label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div role="group" aria-labelledby="level-label" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {(['beginner', 'intermediate', 'advanced'] as Level[]).map((l) => (
                       <button
                         key={l}
                         type="button"
+                        aria-pressed={lessonLevel === l}
                         onClick={() => setLessonLevel(l)}
-                        className={`rounded-md border px-3 py-2 text-xs font-medium transition ${
+                        className={`min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm border px-3 py-2 text-xs font-medium transition ${
                           lessonLevel === l
                             ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-input hover:bg-accent'
@@ -516,7 +502,7 @@ export default function LessonRequestPage() {
                 </div>
 
                 {/* Géolocalisation du spot de cours */}
-                <div className="rounded-lg border border-border/60 p-3 space-y-2">
+                <div className="rounded-sm border border-border/60 p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div>
                       <p className="text-sm font-medium">Position GPS du spot</p>
@@ -555,13 +541,13 @@ export default function LessonRequestPage() {
                     </Button>
                   </div>
                   {lessonLat != null && lessonLng != null ? (
-                    <div className="flex items-center gap-2 text-xs text-green-700 dark:text-green-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-green-700 dark:text-green-400">
                       <MapPin className="w-3 h-3 shrink-0" />
                       Position capturée — le pin apparaîtra sur la BloboMap Pro
                       <button
                         type="button"
                         onClick={() => { setLessonLat(null); setLessonLng(null); }}
-                        className="ml-auto text-muted-foreground hover:text-destructive underline-offset-2 hover:underline"
+                        className="min-h-11 px-2 ml-auto text-muted-foreground hover:text-destructive underline-offset-2 hover:underline"
                       >
                         Effacer
                       </button>
@@ -573,8 +559,8 @@ export default function LessonRequestPage() {
                   )}
                 </div>
 
-                <div className="p-3 bg-green-50 border border-green-200 rounded-md">
-                  <p className="text-xs text-green-700 space-y-1">
+                <div className="p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-sm">
+                  <p className="text-xs text-green-800 dark:text-green-200 space-y-1">
                     <span className="block">
                       ✨ Une fois enregistrée, ta demande sera visible sur la BloboMap Pro et les professionnels pourront te contacter via la messagerie.
                     </span>
@@ -597,7 +583,7 @@ export default function LessonRequestPage() {
           </Button>
           <Button type="submit" disabled={saving} className="w-full sm:w-auto">
             {saving ? (
-              <span className="inline-flex items-center gap-2">
+              <span className="inline-flex flex-wrap items-center gap-2">
                 <Spinner /> Enregistrement...
               </span>
             ) : (

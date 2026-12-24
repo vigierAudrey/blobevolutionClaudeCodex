@@ -11,7 +11,7 @@ const meta: Meta<typeof Input> = {
   parameters: {
     docs: {
       description: {
-        component: 'Champ de saisie standard utilisé dans les formulaires BlobConnect (auth, matching, réservation…).',
+        component: 'Champ de saisie standard utilisé dans les formulaires Blob (authentification, matching, demande de cours…).',
       },
     },
   },
@@ -26,7 +26,7 @@ export const Default: Story = {};
 export const WithErrorState: Story = {
   render: (args) => (
     <div className="space-y-1">
-      <Input {...args} className="border-destructive focus-visible:ring-destructive" value="" />
+      <Input {...args} className="border-destructive focus-visible:ring-destructive" defaultValue="" />
       <p className="text-xs text-destructive">Merci d’indiquer une adresse e-mail valide.</p>
     </div>
   ),

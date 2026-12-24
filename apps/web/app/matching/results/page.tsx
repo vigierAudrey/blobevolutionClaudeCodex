@@ -11,7 +11,8 @@ import { Button } from '../../../components/ui/button';
 import { Badge } from '../../../components/ui/badge';
 import type { DashboardUser } from '@/types/user';
 import type { MatchingCandidate, MatchingSearchParams, MatchingSearchResponse, Sport, Level } from '@/types';
-import { Sparkles, ListChecks } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
+import { BlobAlert, BlobEmptyState, BlobPageHeader } from '@/components/blob';
 import { clearMatchingStorage } from '../storage';
 
 const levelLabels: Record<Level, string> = {
@@ -87,9 +88,8 @@ function ResultsInner() {
       const response = await apiClient.searchMatching(payload) as MatchingResults;
       setData(response);
       setError(null);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : null;
-      setError(message || 'Erreur recherche');
+    } catch {
+      setError('Impossible de charger les profils. Réessaie dans un instant.');
     }
   }, [sport, level, date, sortBy, pageSize, page, useGeoloc, distanceKm, lat, lng]);
 
@@ -101,24 +101,12 @@ function ResultsInner() {
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <BackBar fallbackHref="/matching/date" />
 
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700 p-8 text-white shadow-xl">
-        <div className="absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.35),_transparent_55%)]" aria-hidden />
-        <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
-            <Sparkles className="w-3.5 h-3.5" />
-            Mode liste
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Résultats détaillés</h1>
-          <p className="text-white/80 text-base max-w-2xl">
-            Tu préfères comparer les fiches une à une ? Ce tableau synthétique reprend exactement les mêmes profils que ta sélection.
-          </p>
-        </div>
-      </section>
+      <BlobPageHeader title="Résultats détaillés" subtitle="Compare les profils de ta sélection en un coup d’œil." />
 
       <Card className="border-2">
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="bg-slate-100 text-slate-700">
+            <Badge variant="secondary" className="bg-muted text-foreground">
               Synthèse
             </Badge>
             <CardTitle className="flex items-center gap-2">
@@ -136,8 +124,9 @@ function ResultsInner() {
             {(['distance', 'name'] as const).map((key) => (
               <button
                 key={key}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide transition ${
-                  sortBy === key ? 'border-slate-600 bg-slate-100 text-slate-900' : 'border-input hover:bg-accent'
+                aria-pressed={sortBy === key}
+                className={`min-h-11 rounded-sm border-2 px-3 py-2 text-xs font-semibold uppercase tracking-wide transition ${
+                  sortBy === key ? 'border-blob-black bg-blob-yellow text-blob-black' : 'border-input hover:bg-accent'
                 }`}
                 onClick={() => { setPage(1); setData(null); setSortBy(key); }}
               >
@@ -146,25 +135,20 @@ function ResultsInner() {
             ))}
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          {!error && !data && <p className="text-sm text-muted-foreground">Recherche en cours…</p>}
+          {error && <BlobAlert variant="error">{error}<Button variant="outline" onClick={() => void loadResults()}>Réessayer</Button></BlobAlert>}
+          {!error && !data && <p role="status" className="text-sm text-muted-foreground">Recherche en cours…</p>}
 
           {data && (
             <div className="space-y-4">
-              <div className="rounded-2xl bg-muted/60 px-4 py-3 text-xs text-muted-foreground overflow-x-auto">
-                Critères envoyés : <code>{JSON.stringify(data.criteria)}</code>
-              </div>
 
               {(data.results ?? []).length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Pas de résultats (mock). Prochaine étape : connecter la recherche réelle.
-                </p>
+                <BlobEmptyState title="Aucun profil pour le moment" description="Essaie une autre date ou élargis ta zone de recherche." action={<Button variant="outline" onClick={resetCriteria}>Modifier ma sélection</Button>} />
               ) : (
                 <div className="space-y-3">
                   {(data.results ?? []).map((r: MatchingCandidate) => (
-                    <div key={r.id} className="rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div key={r.id} className="rounded-sm border px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div>
-                        <div className="font-semibold flex items-center gap-2">
+                        <div className="break-words font-semibold flex flex-wrap items-center gap-2">
                           {r.displayName}
                           {r.wantsLesson && (
                             <span title="Souhaite un cours" className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-700 px-2 py-0.5 text-[10px]">🎓 Cours</span>

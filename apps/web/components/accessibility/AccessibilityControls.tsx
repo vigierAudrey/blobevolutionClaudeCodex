@@ -2,10 +2,12 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Accessibility, ScanText, Settings2, SunMoon, Type, Waves, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 import { Button } from '../ui/button';
 import { LanguageSelector } from '@/components/i18n/LanguageSelector';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { isTranslatedRoute } from '@/lib/translatedRoutes';
 import type { AccessibilityPreferenceKey } from './AccessibilityProvider';
 import { useAccessibility } from './AccessibilityProvider';
 
@@ -49,6 +51,7 @@ export function AccessibilityControls() {
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
+  const showLanguage = isTranslatedRoute(usePathname());
 
   useEffect(() => {
     if (!widgetOpen) return;
@@ -83,10 +86,10 @@ export function AccessibilityControls() {
     <div ref={panelRef} className="fixed bottom-6 right-4 z-40 flex flex-col items-end gap-2 sm:right-6">
       {widgetOpen && (
         <div className="flex flex-col items-end gap-2 rounded-xl border border-border bg-background/95 p-3 shadow-xl backdrop-blur-sm">
-          {/* Ligne supérieure : thème + langue */}
+          {/* Ligne supérieure : thème + langue (langue seulement sur les pages traduites) */}
           <div className="flex items-center gap-2">
             <ThemeToggle floating />
-            <LanguageSelector />
+            {showLanguage && <LanguageSelector />}
           </div>
 
           {/* Bouton accessibilité (icône + label court) */}
@@ -107,7 +110,7 @@ export function AccessibilityControls() {
               id="accessibility-panel"
               role="dialog"
               aria-label="Préférences d'accessibilité"
-              className="w-72 rounded-lg border border-border bg-white p-4 text-sm shadow-xl dark:bg-slate-950"
+              className="w-72 rounded-sm border border-border bg-card p-4 text-sm text-card-foreground shadow-xl"
             >
               <p className="mb-3 text-xs text-muted-foreground">
                 Choisissez les aides visuelles dont vous avez besoin. Vos préférences sont enregistrées dans ce navigateur.
@@ -164,7 +167,13 @@ export function AccessibilityControls() {
       <button
         type="button"
         onClick={() => setWidgetOpen((v) => !v)}
-        aria-label={widgetOpen ? 'Fermer les réglages' : 'Réglages langue, thème et accessibilité'}
+        aria-label={
+          widgetOpen
+            ? 'Fermer les réglages'
+            : showLanguage
+              ? 'Réglages langue, thème et accessibilité'
+              : 'Réglages thème et accessibilité'
+        }
         className="rounded-full border border-border bg-background/90 p-2 shadow-lg backdrop-blur-sm transition hover:bg-accent hover:text-accent-foreground"
       >
         {widgetOpen

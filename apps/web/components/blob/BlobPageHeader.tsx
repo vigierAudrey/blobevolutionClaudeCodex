@@ -18,11 +18,11 @@ export function BlobPageHeader({
   return (
     <header className="space-y-4">
       <div className="space-y-3">
-        <h1 className="text-3xl font-black uppercase tracking-widest sm:text-4xl">
+        <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-4xl sm:tracking-widest">
           {title}
         </h1>
         {subtitle && (
-          <p className={cn('max-w-2xl text-sm leading-6 sm:text-base', isDark ? 'text-white/72' : 'text-blob-black/72')}>
+          <p className={cn('max-w-2xl text-sm leading-6 sm:text-base', isDark ? 'text-white/80' : 'text-muted-foreground')}>
             {subtitle}
           </p>
         )}

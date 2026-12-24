@@ -64,7 +64,7 @@ export function BlobDashboardShell({ title, nav = [], actions, children }: BlobD
           )}
         </aside>
 
-        <main className="min-w-0 space-y-6 px-4 py-4 sm:px-6 lg:px-0 lg:py-0">
+        <div className="min-w-0 space-y-6 px-4 py-4 sm:px-6 lg:px-0 lg:py-0">
           <header className="rounded-sm border-2 border-blob-sand-deep dark:border-white/10 bg-white dark:bg-[hsl(220_14%_14%)] px-4 py-5 sm:px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
@@ -83,7 +83,7 @@ export function BlobDashboardShell({ title, nav = [], actions, children }: BlobD
             </div>
           </header>
           <div className={cn('min-w-0')}>{children}</div>
-        </main>
+        </div>
       </div>
     </div>
   );

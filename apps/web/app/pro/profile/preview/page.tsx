@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../../components
 import { Button } from '../../../../components/ui/button';
 import { Spinner } from '../../../../components/ui/spinner';
 import { BackBar } from '../../../../components/BackBar';
+import { BlobPageHeader } from '@/components/blob/BlobPageHeader';
 import { Eye } from 'lucide-react';
 import { apiClient } from '../../../../lib/apiClient';
 
@@ -100,12 +101,13 @@ export default function ProProfilePreviewPage() {
   return (
     <div className="mx-auto max-w-xl space-y-6 pb-16 px-4">
       <BackBar fallbackHref="/pro/profile" />
+      <BlobPageHeader title="Aperçu du profil pro" />
 
       <div
         role="status"
         aria-label="Aperçu privé"
         data-testid="preview-banner"
-        className="flex items-center gap-3 rounded-2xl border-2 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40 px-4 py-3"
+        className="flex items-center gap-3 rounded-sm border-2 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40 px-4 py-3"
       >
         <Eye className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0" aria-hidden="true" />
         <div>
@@ -122,7 +124,7 @@ export default function ProProfilePreviewPage() {
         <div
           role="alert"
           data-testid="incomplete-warning"
-          className="rounded-xl border-2 border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950/30 px-4 py-3 space-y-2"
+          className="rounded-sm border-2 border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950/30 px-4 py-3 space-y-2"
         >
           <p className="text-sm font-semibold text-orange-800 dark:text-orange-300">
             Profil incomplet — tu n&apos;apparaîtras pas dans les résultats
@@ -141,12 +143,12 @@ export default function ProProfilePreviewPage() {
         </div>
       )}
 
-      <Card className="border-2 shadow-xl rounded-[2rem]">
+      <Card className="border-2 shadow-xl rounded-sm">
         <CardHeader className="pb-4">
           <CardTitle className="text-xl">Ton profil public</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-[1.75rem] border-2 p-5 sm:p-6 bg-gradient-to-br from-white via-white to-amber-50/50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800">
+          <div className="rounded-sm border-2 p-5 sm:p-6 bg-card">
             <div className="flex flex-col items-center gap-4 mb-4">
               {profile.photoUrl ? (
                 <Image
@@ -154,12 +156,12 @@ export default function ProProfilePreviewPage() {
                   alt={profile.businessName ?? 'Photo professionnelle'}
                   width={256}
                   height={256}
-                  className="w-64 h-64 rounded-[2rem] object-cover border-4 border-border shadow-2xl"
+                  className="w-full max-w-64 aspect-square h-auto rounded-sm object-cover border-4 border-border shadow-2xl"
                   unoptimized
                   priority
                 />
               ) : (
-                <div className="w-64 h-64 rounded-[2rem] bg-muted flex items-center justify-center border-4 border-border shadow-2xl text-6xl">
+                <div className="w-full max-w-64 aspect-square h-auto rounded-sm bg-muted flex items-center justify-center border-4 border-border shadow-2xl text-6xl">
                   <span aria-hidden="true">🏄</span>
                 </div>
               )}
@@ -167,7 +169,7 @@ export default function ProProfilePreviewPage() {
               <div className="w-full text-center space-y-2">
                 <div
                   data-testid="profile-business-name"
-                  className="text-2xl font-bold text-foreground"
+                  className="break-words text-2xl font-black text-foreground"
                 >
                   {profile.businessName ?? (
                     <span className="text-muted-foreground italic text-lg">Nom commercial non défini</span>
@@ -180,12 +182,12 @@ export default function ProProfilePreviewPage() {
             </div>
 
             {profile.bio && (
-              <div className="text-base text-muted-foreground italic bg-white/80 dark:bg-slate-700/50 border border-muted/40 dark:border-slate-600 p-4 rounded-2xl mb-4 text-center">
+              <div className="break-words text-base text-muted-foreground italic bg-card border border-border p-4 rounded-sm mb-4 text-center">
                 &laquo;&nbsp;{profile.bio}&nbsp;&raquo;
               </div>
             )}
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/30 p-3 text-sm text-slate-700 dark:text-slate-300">
+            <div className="rounded-sm border border-border bg-muted p-3 text-sm text-foreground">
               {profile.hasLocation ? (
                 <p data-testid="location-active">
                   📍 Position active — visible sur la BloboMap

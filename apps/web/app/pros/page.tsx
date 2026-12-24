@@ -38,7 +38,7 @@ export default async function ProsIndexPage({ searchParams }: ProsIndexPageProps
     <div className="flex min-h-screen flex-col">
       <HomeHeader />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8">
+      <div className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-widest text-blob-black">
             Moniteurs de surf &amp; kitesurf
@@ -104,7 +104,7 @@ export default async function ProsIndexPage({ searchParams }: ProsIndexPageProps
             </BlobButton>
           </div>
         )}
-      </main>
+      </div>
 
       <HomeFooter />
     </div>

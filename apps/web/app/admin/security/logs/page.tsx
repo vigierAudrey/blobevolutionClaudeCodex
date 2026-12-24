@@ -152,8 +152,8 @@ export default function AdminSecurityLogsPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-4">
           <Link href="/admin/security">
             <Button variant="outline" size="sm">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -161,13 +161,13 @@ export default function AdminSecurityLogsPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">Logs de sécurité</h1>
+            <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Logs de sécurité</h1>
             <p className="text-muted-foreground">
               Suivi en temps réel des actions critiques de sécurité
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant={autoRefresh ? "default" : "outline"}
             size="sm"
@@ -215,7 +215,7 @@ export default function AdminSecurityLogsPage() {
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium">Limite:</label>
               <select
-                className="border rounded-md px-3 py-2"
+                className="border rounded-sm px-3 py-2"
                 value={filters.limit}
                 onChange={(e) => setFilters(prev => ({ ...prev, limit: parseInt(e.target.value) }))}
               >
@@ -266,7 +266,7 @@ export default function AdminSecurityLogsPage() {
                     {categoryLogs.map((log) => (
                       <div
                         key={log.id}
-                        className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
+                        className="border rounded-sm p-4 hover:bg-muted/50 transition-colors"
                       >
                         <div className="flex items-start justify-between">
                           <div className="flex-1 space-y-2">

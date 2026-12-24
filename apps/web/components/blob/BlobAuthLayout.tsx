@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { BlobLogo } from './BlobLogo';
 
@@ -20,10 +21,11 @@ export function BlobAuthLayout({
   subtitle,
   children,
 }: BlobAuthLayoutProps) {
+  const t = useTranslations('auth.layout');
   const isDark = mode === 'dark';
 
   return (
-    <main className={cn('min-h-screen px-4 py-8 sm:px-6', modeClass[mode])}>
+    <div className={cn('min-h-screen px-4 py-8 sm:px-6', modeClass[mode])}>
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col justify-center gap-6">
         <div className="flex justify-center">
           <BlobLogo variant={isDark ? 'light' : 'dark'} size="lg" asLink />
@@ -47,9 +49,9 @@ export function BlobAuthLayout({
         {children}
 
         <footer className={cn('text-center text-[11px] uppercase tracking-[0.16em]', isDark ? 'text-white/50' : 'text-blob-black/55')}>
-          Blob · Communauté surf &amp; kite
+          {t('footer')}
         </footer>
       </div>
-    </main>
+    </div>
   );
 }

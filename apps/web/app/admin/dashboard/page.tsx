@@ -197,7 +197,7 @@ export default function AdminDashboard() {
   const hasHealthData = healthStatus !== null;
   const allOk = dbOk && redisOk;
   const statusBarBg = !hasHealthData
-    ? 'bg-slate-50 border-slate-200'
+    ? 'bg-muted border-border'
     : allOk
       ? 'bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-800'
       : 'bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800';
@@ -205,9 +205,9 @@ export default function AdminDashboard() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Administration</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 break-words">
+          <h1 className="break-words text-2xl font-black uppercase tracking-wide sm:text-3xl">Administration</h1>
           <p className="text-muted-foreground">
             Bienvenue {user?.email}
           </p>
@@ -218,7 +218,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* F09/F11 — Barre de statut système */}
-      <div className={`flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 rounded-md border text-sm ${statusBarBg}`}>
+      <div className={`flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 rounded-sm border text-sm ${statusBarBg}`}>
         <span className="font-medium text-foreground">État système</span>
 
         {healthLoading && !hasHealthData && (
@@ -258,7 +258,7 @@ export default function AdminDashboard() {
             )}
 
             {/* Lien vers la page détail */}
-            <Link href="/admin/health" className="text-xs text-blue-600 underline underline-offset-2">
+            <Link href="/admin/health" className="text-xs text-foreground underline underline-offset-2">
               Détails →
             </Link>
           </>
@@ -493,7 +493,7 @@ export default function AdminDashboard() {
             {!insightsLoading && blockedConversations.length > 0 && (
               <ul className="space-y-3">
                 {blockedConversations.map(item => (
-                  <li key={`${item.conversationId}-${item.user.id}`} className="border rounded-md p-3 text-sm">
+                  <li key={`${item.conversationId}-${item.user.id}`} className="border rounded-sm p-3 text-sm">
                     <div className="flex justify-between">
                       <span className="font-medium">{item.user.email}</span>
                       <span className="text-xs text-muted-foreground">
@@ -526,7 +526,7 @@ export default function AdminDashboard() {
             {!insightsLoading && securityEvents.length > 0 && (
               <ul className="space-y-2 text-sm">
                 {securityEvents.map(event => (
-                  <li key={event.id} className="border rounded-md p-3">
+                  <li key={event.id} className="border rounded-sm p-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs">{event.action}</span>
                       <span className="text-xs text-muted-foreground">
@@ -590,13 +590,13 @@ export default function AdminDashboard() {
             <p className="text-sm text-muted-foreground">Aucune alerte pour le moment.</p>
           )}
           {systemAlerts.map((alert) => (
-            <div key={alert.id} className="border rounded-md p-3 text-sm space-y-1">
+            <div key={alert.id} className="border rounded-sm p-3 text-sm space-y-1">
               <div className="flex items-center justify-between">
                 <span className="font-medium">{alert.type}</span>
                 <span className={`text-xs px-2 py-0.5 rounded ${
                   alert.severity === 'CRITICAL' ? 'bg-red-100 text-red-800' :
                   alert.severity === 'WARNING'  ? 'bg-yellow-100 text-yellow-800' :
-                  'bg-blue-100 text-blue-800'
+                  'bg-muted text-foreground'
                 }`}>{alert.severity}</span>
               </div>
               <p className="text-xs text-muted-foreground line-clamp-2">{alert.message}</p>
@@ -604,7 +604,7 @@ export default function AdminDashboard() {
               {alert.link && (
                 <Link
                   href={alert.link}
-                  className="inline-block text-xs text-blue-600 underline underline-offset-2"
+                  className="inline-block text-xs text-foreground underline underline-offset-2"
                   target="_blank"
                   rel="noreferrer"
                 >

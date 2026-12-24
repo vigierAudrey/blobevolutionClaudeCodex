@@ -1,3 +1,4 @@
+import { BlobPageHeader } from '@/components/blob/BlobPageHeader';
 import { BackBar } from '@/components/BackBar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ export default function TermsPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-8">
       <BackBar fallbackHref="/dashboard" />
+      <BlobPageHeader title="Conditions générales" />
 
       <Card>
         <CardHeader>
@@ -34,7 +36,7 @@ export default function TermsPage() {
               <li>Échanger via une messagerie sécurisée</li>
               <li>Organiser des sessions en toute autonomie</li>
             </ul>
-            <p className="text-amber-800 dark:text-amber-400 font-medium bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg border border-amber-200 dark:border-amber-800/50">
+            <p className="text-amber-800 dark:text-amber-400 font-medium bg-amber-50 dark:bg-amber-950/30 p-3 rounded-sm border border-amber-200 dark:border-amber-800/50">
               ⚠️ Blob n&apos;organise pas d&apos;activités, ne fournit ni assurance ni encadrement, et n&apos;est pas responsable des activités entre utilisateurs.
             </p>
           </section>
@@ -42,11 +44,11 @@ export default function TermsPage() {
           {/* Article 2 : Accès */}
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-foreground">2. Conditions d&apos;accès</h2>
-            <div className="bg-blue-50 dark:bg-blue-950/30 p-4 rounded-lg border-2 border-blue-300 dark:border-blue-800/50">
-              <p className="font-semibold text-blue-900 dark:text-blue-100">
+            <div className="bg-muted dark:bg-card p-4 rounded-sm border-2 border-border dark:border-border">
+              <p className="font-semibold text-foreground dark:text-foreground">
                 🔞 L&apos;accès à Blob est strictement réservé aux personnes majeures (18 ans et plus).
               </p>
-              <p className="mt-2 text-blue-800 dark:text-blue-200">
+              <p className="mt-2 text-foreground dark:text-foreground">
                 En créant un compte, vous certifiez avoir 18 ans révolus. Toute fausse déclaration pourra entraîner la suspension immédiate de votre compte sans préavis.
               </p>
             </div>
@@ -91,7 +93,7 @@ export default function TermsPage() {
               <li>Des comportements inappropriés ou frauduleux entre utilisateurs</li>
               <li>Des pertes financières liées aux transactions effectuées hors plateforme</li>
             </ul>
-            <p className="mt-3 text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-lg">
+            <p className="mt-3 text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-3 rounded-sm">
               Les sports de glisse comportent des risques inhérents. Il est fortement recommandé de souscrire une assurance personnelle adaptée.
             </p>
           </section>

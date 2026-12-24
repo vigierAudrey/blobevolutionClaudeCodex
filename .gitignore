@@ -30,3 +30,11 @@ backups/
 
 # WSL metadata (Windows Zone.Identifier streams)
 *:Zone.Identifier
+
+# Private legal and strategic documents
+/private/
+/private/**
+
+# Local legal working files
+*.legal.local.md
+*.strategy.local.md

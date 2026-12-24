@@ -1,3 +1,4 @@
+import { BlobPageHeader } from '@/components/blob/BlobPageHeader';
 import { BackBar } from '@/components/BackBar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ export default function SecuritySummaryPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-8">
       <BackBar fallbackHref="/about" />
+      <BlobPageHeader title="Sécurité sur Blob" />
 
       <Card>
         <CardHeader>

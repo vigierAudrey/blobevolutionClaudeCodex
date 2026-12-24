@@ -8,8 +8,8 @@ describe('Button', () => {
     render(<Button>Click me</Button>);
 
     const button = screen.getByRole('button', { name: /click me/i });
-    expect(button).toHaveClass('bg-primary');
-    expect(button).toHaveClass('h-10');
+    expect(button).toHaveClass('bg-blob-yellow');
+    expect(button).toHaveClass('min-h-11');
   });
 
   it('supports variant and size overrides', () => {
@@ -20,8 +20,8 @@ describe('Button', () => {
     );
 
     const button = screen.getByRole('button', { name: /secondary/i });
-    expect(button).toHaveClass('bg-secondary');
-    expect(button).toHaveClass('h-9');
+    expect(button).toHaveClass('bg-blob-black');
+    expect(button).toHaveClass('min-h-11');
   });
 
   it('prevents click handler execution when disabled', async () => {

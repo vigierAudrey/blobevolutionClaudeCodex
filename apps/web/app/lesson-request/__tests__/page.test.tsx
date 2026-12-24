@@ -5,11 +5,11 @@
  *   1. Valid server session → page renders, no /login redirect
  *   2. SESSION_EXPIRED error from getProfile() → redirect to /login
  *   3. status=401 error from getProfile() → redirect to /login
- *   4. Non-auth error (500) → no /login redirect (error is logged, not escalated)
+ *   4. Non-auth error (500) → no /login redirect (neutral error is displayed, form is blocked)
  *   5. getTokens() is never called (hint not consulted)
  */
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/apiClient';
 
@@ -28,7 +28,7 @@ jest.mock('@/lib/apiClient', () => ({
 }));
 
 jest.mock('@/components/ui/toast', () => ({
-  useToast: () => ({ toast: jest.fn() }),
+  useToast: () => jest.fn(),
 }));
 
 import LessonRequestPage from '../page';
@@ -101,6 +101,10 @@ describe('LessonRequestPage — auth guard', () => {
       expect(mockedApiClient.getProfile).toHaveBeenCalled();
     });
 
+    expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger ta demande');
+    expect(screen.queryByText('Internal Server Error')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeEnabled();
     // Loading finishes, but no /login redirect for non-auth errors
     expect(replace).not.toHaveBeenCalledWith('/login');
   });

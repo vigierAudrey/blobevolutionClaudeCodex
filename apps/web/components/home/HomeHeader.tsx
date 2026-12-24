@@ -78,13 +78,13 @@ export function HomeHeader() {
             href="/login"
             className="inline-flex min-h-9 items-center border border-white/45 bg-blob-black/22 px-3 sm:px-4 py-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.10em] sm:tracking-[0.12em] text-white hover:border-blob-yellow hover:text-blob-yellow transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blob-yellow rounded-sm whitespace-nowrap"
           >
-            <span className="sm:hidden">{t('loginShort')}</span>
-            <span className="hidden sm:inline">{t('login')}</span>
+            <span className="lg:hidden">{t('loginShort')}</span>
+            <span className="hidden lg:inline">{t('login')}</span>
           </Link>
           <BlobButton asChild variant="primaryYellow" size="sm">
             <Link href="/register" className="whitespace-nowrap">
-              <span className="hidden sm:inline">{t('join')}</span>
-              <span className="sm:hidden">{t('joinShort')}</span>
+              <span className="hidden lg:inline">{t('join')}</span>
+              <span className="lg:hidden">{t('joinShort')}</span>
             </Link>
           </BlobButton>
         </div>
