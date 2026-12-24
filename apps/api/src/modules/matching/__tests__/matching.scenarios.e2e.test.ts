@@ -22,6 +22,12 @@ async function createRider(opts: {
   sport?: 'surf' | 'kitesurf';
   level?: 'beginner' | 'intermediate' | 'advanced';
   lastSearchDate?: Date | null | 'none';
+  /** Rayon du profil (défaut 20 km). */
+  radiusKm?: number;
+  /** Rayon de la dernière recherche (crée une LastSearch si absente). */
+  lastSearchRadiusKm?: number;
+  /** Dernière activité il y a N jours (date de la dernière recherche). */
+  activeDaysAgo?: number;
   deletedAt?: Date | null;
 }) {
   seq += 1;
@@ -36,12 +42,22 @@ async function createRider(opts: {
   });
   const at = opts.at ?? north(1);
   const profile = await prisma.riderProfile.create({
-    data: { userId: user.id, displayName: opts.name, lat: at.lat, lng: at.lng },
+    data: {
+      userId: user.id,
+      displayName: opts.name,
+      lat: at.lat,
+      lng: at.lng,
+      ...(opts.radiusKm !== undefined ? { maxDistanceKm: opts.radiusKm } : {}),
+    },
   });
   await prisma.riderDiscipline.create({
     data: { profileId: profile.id, sport: opts.sport ?? 'surf', level: opts.level ?? 'beginner' },
   });
-  if (opts.lastSearchDate !== undefined && opts.lastSearchDate !== 'none') {
+  const wantsLastSearch =
+    (opts.lastSearchDate !== undefined && opts.lastSearchDate !== 'none') ||
+    opts.lastSearchRadiusKm !== undefined ||
+    opts.activeDaysAgo !== undefined;
+  if (wantsLastSearch) {
     await prisma.lastSearch.create({
       data: {
         userId: user.id,
@@ -49,9 +65,14 @@ async function createRider(opts: {
         level: opts.level ?? 'beginner',
         lat: at.lat,
         lng: at.lng,
-        date: opts.lastSearchDate,
+        date: opts.lastSearchDate === 'none' ? null : (opts.lastSearchDate ?? null),
+        distanceKm: opts.lastSearchRadiusKm ?? null,
       },
     });
+    if (opts.activeDaysAgo !== undefined) {
+      const when = new Date(Date.now() - opts.activeDaysAgo * 24 * 3600 * 1000);
+      await prisma.$executeRaw`UPDATE "LastSearch" SET "updatedAt" = ${when} WHERE "userId" = ${user.id}`;
+    }
   }
   return { user, profile };
 }
@@ -106,12 +127,47 @@ describe('Matching : scénarios avec profils fictifs', () => {
     expect(res.body.hasMore).toBe(false);
   });
 
-  it('niveaux : seul le niveau demandé ressort ; « anytime » les accepte tous', async () => {
+  it('niveaux : le niveau demandé et ses voisins ; « anytime » les accepte tous', async () => {
     await createRider({ name: 'Débutant', level: 'beginner' });
     await createRider({ name: 'Intermédiaire', level: 'intermediate' });
     await createRider({ name: 'Confirmé', level: 'advanced' });
-    expect(names(await search({ level: 'beginner' }).expect(200))).toEqual(['Débutant']);
+    const sorted = async (level: string) => names(await search({ level }).expect(200)).sort();
+    expect(await sorted('beginner')).toEqual(['Débutant', 'Intermédiaire']);
+    expect(await sorted('advanced')).toEqual(['Confirmé', 'Intermédiaire']);
+    expect(await sorted('intermediate')).toEqual(['Confirmé', 'Débutant', 'Intermédiaire']);
     expect((await search({ level: 'anytime' }).expect(200)).body.results).toHaveLength(3);
+    // Le niveau réel du rider reste affiché.
+    const res = await search({ level: 'beginner' }).expect(200);
+    const levelOf = Object.fromEntries(res.body.results.map((r: { displayName: string; level: string }) => [r.displayName, r.level]));
+    expect(levelOf).toEqual({ Débutant: 'beginner', Intermédiaire: 'intermediate' });
+  });
+
+  it("rayon réciproque : un rider dont le rayon ne m'atteint pas ne ressort pas", async () => {
+    await createRider({ name: 'RayonProfilCourt', at: north(8), radiusKm: 5 });
+    await createRider({ name: 'RayonProfilLarge', at: north(8), radiusKm: 15 });
+    await createRider({ name: 'RechercheCourte', at: north(8), radiusKm: 50, lastSearchRadiusKm: 5 });
+    await createRider({ name: 'RechercheLarge', at: north(8), radiusKm: 5, lastSearchRadiusKm: 15 });
+    const found = names(await search({ distanceKm: 10 }).expect(200)).sort();
+    expect(found).toEqual(['RayonProfilLarge', 'RechercheLarge']);
+  });
+
+  it('à distance égale, les riders actifs récemment passent devant', async () => {
+    await createRider({ name: 'Ancien', activeDaysAgo: 90 });
+    await createRider({ name: 'CeMois', activeDaysAgo: 20 });
+    await createRider({ name: 'CetteSemaine', activeDaysAgo: 2 });
+    await createRider({ name: 'PlusProcheMaisAncien', at: north(0.2), activeDaysAgo: 90 });
+    const found = names(await search({}).expect(200));
+    // La distance reste le premier critère (0,2 km → 1 km, les autres à 1 km aussi) :
+    // à kilomètre égal, l'ordre suit l'activité.
+    expect(found.indexOf('CetteSemaine')).toBeLessThan(found.indexOf('CeMois'));
+    expect(found.indexOf('CeMois')).toBeLessThan(found.indexOf('Ancien'));
+    expect(found.indexOf('CeMois')).toBeLessThan(found.indexOf('PlusProcheMaisAncien'));
+  });
+
+  it("la distance reste prioritaire sur l'activité", async () => {
+    await createRider({ name: 'LoinActif', at: north(6), activeDaysAgo: 0 });
+    await createRider({ name: 'PrèsAncien', at: north(2), activeDaysAgo: 90 });
+    expect(names(await search({}).expect(200))).toEqual(['PrèsAncien', 'LoinActif']);
   });
 
   it('dates : même jour ou sans date → oui ; autre jour à venir → non', async () => {
@@ -198,7 +254,11 @@ describe('Matching : scénarios avec profils fictifs', () => {
   });
 
   it('pagination : 25 riders au même kilomètre, pages de 10 → 10 + 10 + 5, sans doublon ni oubli', async () => {
-    for (let i = 0; i < 25; i += 1) await createRider({ name: `R${String(i).padStart(2, '0')}` });
+    // Trois tranches d'activité mélangées : le curseur doit les traverser sans trou.
+    const ages = [1, 20, 90];
+    for (let i = 0; i < 25; i += 1) {
+      await createRider({ name: `R${String(i).padStart(2, '0')}`, activeDaysAgo: ages[i % 3] });
+    }
     const seen: string[] = [];
     let cursor: string | undefined;
     const sizes: number[] = [];

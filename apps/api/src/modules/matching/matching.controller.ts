@@ -27,7 +27,25 @@ const POST_COMMIT_MIN_LIMIT_PROD = 5;
 /** Default post-commit pair limit when env var is absent. */
 const POST_COMMIT_DEFAULT_LIMIT = 50;
 // v2 : tri et curseur en kilomètres entiers.
-const MATCHING_CURSOR_VERSION = 2;
+// v3 : à distance égale, les riders actifs récemment passent devant (tranche `a`).
+const MATCHING_CURSOR_VERSION = 3;
+
+/**
+ * Niveaux acceptés pour une recherche : le niveau demandé et ses voisins
+ * immédiats (débutant ↔ intermédiaire ↔ confirmé).
+ */
+export function acceptedLevels(level: string): string[] | null {
+  switch (level) {
+    case 'beginner':
+      return ['beginner', 'intermediate'];
+    case 'intermediate':
+      return ['beginner', 'intermediate', 'advanced'];
+    case 'advanced':
+      return ['intermediate', 'advanced'];
+    default:
+      return null; // 'anytime' : aucun filtre
+  }
+}
 
 const matchingSearchBurstLimiter = createGeoEndpointLimiter('matching_search', 'GEO_HEAVY_BURST');
 const matchingSearchMinuteLimiter = createGeoEndpointLimiter('matching_search', 'GEO_HEAVY_MINUTE');
@@ -97,9 +115,15 @@ type GeospatialMatchRow = {
   wantsLesson: boolean;
   lessonSport: string | null;
   dist_km: number | null;
+  activity_rank: number;
   name_null_rank: number;
   name_sort: string;
 };
+
+function normalizeActivityRank(rank: number | null | undefined): 0 | 1 | 2 {
+  const n = Number(rank);
+  return n === 0 || n === 1 ? n : 2;
+}
 
 type MatchingResponseItem = {
   id: string;
@@ -135,6 +159,8 @@ type DistanceCursorPayload = {
   v: number;
   s: 'distance';
   d: number;
+  /** Tranche d'activité : 0 = ≤ 7 jours, 1 = ≤ 30 jours, 2 = plus ancien. */
+  a: 0 | 1 | 2;
   i: string;
 };
 
@@ -176,7 +202,10 @@ export function decodeCursor(cursor: string | undefined, sortBy: 'distance' | 'n
     if (typeof raw.d !== 'number' || !Number.isInteger(raw.d) || raw.d < 1) {
       throw Object.assign(new Error('Invalid cursor'), { status: 400 });
     }
-    return { v: MATCHING_CURSOR_VERSION, s: 'distance', d: raw.d, i: raw.i };
+    if (raw.a !== 0 && raw.a !== 1 && raw.a !== 2) {
+      throw Object.assign(new Error('Invalid cursor'), { status: 400 });
+    }
+    return { v: MATCHING_CURSOR_VERSION, s: 'distance', d: raw.d, a: raw.a, i: raw.i };
   }
 
   if (typeof raw.n !== 'string' || (raw.k !== 0 && raw.k !== 1)) {
@@ -534,7 +563,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
 
       const orderBy =
         sortBy === 'distance'
-          ? Prisma.sql`ORDER BY base.dist_km ASC, base."id" ASC`
+          ? Prisma.sql`ORDER BY base.dist_km ASC, base.activity_rank ASC, base."id" ASC`
           : Prisma.sql`ORDER BY base.name_null_rank ASC, base.name_sort ASC, base."id" ASC`;
 
       // P1 fix: use validated excludeIds (not req.body raw) in SQL
@@ -572,7 +601,18 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
         )
       `;
 
-      const levelCond = level === 'anytime' ? Prisma.empty : Prisma.sql` AND rd."level" = ${level}`;
+      const levels = acceptedLevels(level);
+      const levelCond = levels ? Prisma.sql` AND rd."level" IN (${Prisma.join(levels)})` : Prisma.empty;
+
+      // Rayon réciproque : celui qui cherche doit aussi être dans le rayon de
+      // l'autre rider (rayon de sa dernière recherche, sinon celui de son profil).
+      const mutualRadiusCond = Prisma.sql`
+        AND ST_DWithin(
+          ST_MakePoint(${criteria.location.lng}, ${criteria.location.lat})::geography,
+          ST_SetSRID(ST_MakePoint(rp."lng", rp."lat"), 4326)::geography,
+          COALESCE(ls."distanceKm", rp."maxDistanceKm") * 1000
+        )
+      `;
 
       // Une recherche datée matche les riders disponibles ce jour-là ET ceux dont
       // la dernière recherche était « anytime » (date NULL) ou qui n'ont jamais
@@ -589,7 +629,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
         decodedCursor == null
           ? Prisma.empty
           : decodedCursor.s === 'distance'
-            ? Prisma.sql`AND (base.dist_km, base."id") > (${decodedCursor.d}, ${decodedCursor.i})`
+            ? Prisma.sql`AND (base.dist_km, base.activity_rank, base."id") > (${decodedCursor.d}, ${decodedCursor.a}, ${decodedCursor.i})`
             : Prisma.sql`AND (base.name_null_rank, base.name_sort, base."id") > (${decodedCursor.k}, ${decodedCursor.n}, ${decodedCursor.i})`;
 
       const rows = await prisma.$queryRaw<GeospatialMatchRow[]>(
@@ -606,6 +646,13 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
               rp."wantsLesson",
               rp."lessonSport",
               GREATEST(1, ROUND((${distanceExpr}) / 1000.0))::int AS dist_km,
+              -- Activité = dernière recherche (sinon mise à jour du profil), en
+              -- tranches grossières : jamais de date précise exposée.
+              CASE
+                WHEN COALESCE(ls."updatedAt", rp."updatedAt") >= NOW() - INTERVAL '7 days' THEN 0
+                WHEN COALESCE(ls."updatedAt", rp."updatedAt") >= NOW() - INTERVAL '30 days' THEN 1
+                ELSE 2
+              END::int AS activity_rank,
               CASE WHEN rp."displayName" IS NULL THEN 1 ELSE 0 END AS name_null_rank,
               COALESCE(rp."displayName", '') AS name_sort
             FROM "RiderProfile" rp
@@ -613,6 +660,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
             LEFT JOIN "LastSearch" ls ON ls."userId" = rp."userId"
             WHERE rp."lat" IS NOT NULL AND rp."lng" IS NOT NULL AND rp."userId" <> ${userId}
             ${radiusCond}
+            ${mutualRadiusCond}
             ${excludeCond}
             ${notAlreadyActedCond}
             ${availabilityCond}
@@ -629,6 +677,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
             base."wantsLesson",
             base."lessonSport",
             base.dist_km,
+            base.activity_rank,
             base.name_null_rank,
             base.name_sort
           FROM base
@@ -665,6 +714,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
             v: MATCHING_CURSOR_VERSION,
             s: 'distance',
             d: Number(lastRow.dist_km ?? 0),
+            a: normalizeActivityRank(lastRow.activity_rank),
             i: lastRow.id,
           });
         } else {
