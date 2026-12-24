@@ -550,6 +550,28 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
         )
       `;
 
+      // Exclure les comptes en cours de suppression et les blocages dans une
+      // conversation à deux. Un blocage de groupe ne désigne pas un autre membre.
+      const availabilityCond = Prisma.sql`
+        AND EXISTS (
+          SELECT 1 FROM "User" u WHERE u."id" = rp."userId" AND u."deletedAt" IS NULL
+        )
+        AND NOT EXISTS (
+          SELECT 1
+          FROM "ConversationMember" mine
+          JOIN "ConversationMember" theirs ON theirs."conversationId" = mine."conversationId"
+          WHERE mine."userId" = ${userId}
+            AND theirs."userId" = rp."userId"
+            AND (mine."blockedAt" IS NOT NULL OR theirs."blockedAt" IS NOT NULL)
+            AND NOT EXISTS (
+              SELECT 1 FROM "ConversationMember" third
+              WHERE third."conversationId" = mine."conversationId"
+                AND third."userId" <> mine."userId"
+                AND third."userId" <> theirs."userId"
+            )
+        )
+      `;
+
       const levelCond = level === 'anytime' ? Prisma.empty : Prisma.sql` AND rd."level" = ${level}`;
 
       // Une recherche datée matche les riders disponibles ce jour-là ET ceux dont
@@ -593,6 +615,7 @@ matchingRouter.post('/search', matchingSearchBurstLimiter, matchingSearchMinuteL
             ${radiusCond}
             ${excludeCond}
             ${notAlreadyActedCond}
+            ${availabilityCond}
             ${dateCond}
           )
           SELECT
