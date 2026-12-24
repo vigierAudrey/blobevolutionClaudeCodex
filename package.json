@@ -4,19 +4,19 @@
   "packageManager": "pnpm@10.28.2",
   "pnpm": {
     "overrides": {
-      "fast-xml-parser": "5.7.0",
-      "socket.io-parser": ">=4.2.6",
+      "fast-xml-parser": "^5.12.1",
+      "socket.io-parser": "^4.2.8",
       "path-to-regexp@0": "0.1.13",
-      "ws@>=8": ">=8.20.1",
-      "qs": ">=6.15.2",
+      "ws@>=8": "^8.23.4",
+      "qs": "^6.17.2",
       "node-forge": ">=1.4.0",
-      "protobufjs": ">=7.6.3",
+      "protobufjs": "^8.8.1",
       "@protobufjs/utf8": ">=1.1.1",
       "form-data@2": ">=2.5.6",
       "form-data@4": ">=4.0.6",
       "tar": ">=7.5.16",
       "handlebars": ">=4.7.9",
-      "effect": ">=3.20.0",
+      "effect": "^3.22.6",
       "defu": ">=6.1.5",
       "minimatch@9": "9.0.9",
       "glob@10": "10.5.0",
@@ -43,7 +43,14 @@
       "yaml@1": "1.10.3",
       "yaml@2": "2.9.0",
       "joi": "18.2.1",
-      "next>sharp": "^0.35.5"
+      "next>sharp": "^0.35.5",
+      "proxy-addr": "^2.0.8",
+      "engine.io": "^6.6.13",
+      "websocket-driver": "^0.8.3",
+      "@fastify/busboy": "^3.2.7",
+      "@grpc/grpc-js@1": "^1.14.7",
+      "ip-address@10": "^10.7.8",
+      "semver@7": "^7.8.6"
     }
   },
   "workspaces": [
