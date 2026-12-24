@@ -18,7 +18,7 @@ import {
   toPublicDistanceKm,
   LESSON_SPOT_DECIMALS,
 } from '../../../lib/location-precision';
-import { encodeCursor, decodeCursor } from '../matching.controller';
+import { encodeCursor, decodeCursor, acceptedLevels } from '../matching.controller';
 
 type Point = { lat: number; lng: number };
 
@@ -89,22 +89,31 @@ describe('B) curseur de pagination', () => {
   const id = '11111111-2222-4333-8444-555555555555';
 
   it('ne contient que des km entiers', () => {
-    const token = encodeCursor({ v: 2, s: 'distance', d: 7, i: id });
+    const token = encodeCursor({ v: 3, s: 'distance', d: 7, a: 0, i: id });
     const raw = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'));
-    expect(raw).toEqual({ v: 2, s: 'distance', d: 7, i: id });
-    expect(decodeCursor(token, 'distance')).toEqual({ v: 2, s: 'distance', d: 7, i: id });
+    expect(raw).toEqual({ v: 3, s: 'distance', d: 7, a: 0, i: id });
+    expect(decodeCursor(token, 'distance')).toEqual({ v: 3, s: 'distance', d: 7, a: 0, i: id });
   });
 
   it('refuse une distance non entière ou nulle', () => {
     for (const d of [7.25, 1234.5678, 0, -3]) {
-      const token = Buffer.from(JSON.stringify({ v: 2, s: 'distance', d, i: id })).toString('base64url');
+      const token = Buffer.from(JSON.stringify({ v: 3, s: 'distance', d, a: 0, i: id })).toString('base64url');
       expect(() => decodeCursor(token, 'distance')).toThrow('Invalid cursor');
     }
   });
 
   it('refuse une autre version de curseur', () => {
-    const token = Buffer.from(JSON.stringify({ v: 1, s: 'distance', d: 7, i: id })).toString('base64url');
-    expect(() => decodeCursor(token, 'distance')).toThrow('Invalid cursor');
+    for (const v of [1, 2]) {
+      const token = Buffer.from(JSON.stringify({ v, s: 'distance', d: 7, i: id })).toString('base64url');
+      expect(() => decodeCursor(token, 'distance')).toThrow('Invalid cursor');
+    }
+  });
+
+  it("refuse une tranche d'activité hors de 0, 1, 2", () => {
+    for (const a of [-1, 3, 0.5, '0', null]) {
+      const token = Buffer.from(JSON.stringify({ v: 3, s: 'distance', d: 7, a, i: id })).toString('base64url');
+      expect(() => decodeCursor(token, 'distance')).toThrow('Invalid cursor');
+    }
   });
 });
 
@@ -182,4 +191,13 @@ describe('D) pertinence du matching avec positions arrondies', () => {
       }
     });
   }
+});
+
+describe('D) niveaux voisins', () => {
+  it('accepte le niveau demandé et ses voisins immédiats', () => {
+    expect(acceptedLevels('beginner')).toEqual(['beginner', 'intermediate']);
+    expect(acceptedLevels('intermediate')).toEqual(['beginner', 'intermediate', 'advanced']);
+    expect(acceptedLevels('advanced')).toEqual(['intermediate', 'advanced']);
+    expect(acceptedLevels('anytime')).toBeNull();
+  });
 });

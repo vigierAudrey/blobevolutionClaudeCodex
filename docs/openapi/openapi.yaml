@@ -1184,6 +1184,14 @@ paths:
     post:
       tags: [Matching]
       summary: Cherche des profils compatibles
+      description: |
+        Niveaux acceptés : le niveau demandé et ses voisins immédiats
+        (beginner ↔ intermediate ↔ advanced) ; `anytime` accepte tous les niveaux.
+        Rayon réciproque : un rider n'est proposé que si la position de recherche
+        est aussi dans son propre rayon (dernière recherche, sinon profil).
+        Tri `distance` : kilomètres entiers, puis activité récente (tranches
+        7 jours / 30 jours / plus ancien), puis identifiant. `nextCursor` est
+        opaque ; un curseur d'une version précédente est refusé (400).
       operationId: matchingSearch
       requestBody:
         required: true
